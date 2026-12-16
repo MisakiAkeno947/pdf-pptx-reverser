@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 tests/evidence/
 tests/probe47_tmp/
+tests/_public_fixture/
 .DS_Store
 Thumbs.db

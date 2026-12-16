@@ -1,113 +1,122 @@
-# PDF转PPT逆转器 · v0.1.0
+# PDF转PPT逆转器 · v0.1.1
 
 > GitHub 仓库：<https://github.com/MisakiAkeno947/pdf-pptx-reverser>
-
+>
 > DeepSeek Harness（DSH）的 PDF → 可编辑 PowerPoint 工作流 skill 插件。
-> 一句话先放这儿：我们不是把每页拍成一张图再塞进 PPT，而是把文字、表格、图片重新做成**真能编辑**的 PowerPoint 对象。
-> 版本 **0.1.0** · MIT 许可 · DSH `^0.3.0-rc.2`
+> 版本 **0.1.1** · MIT 许可 · DSH `^0.3.0-rc.2`
 
-## 它到底解决什么问题
+> **仅适用于简单转换，复杂稿不适用**
+>
+> 本插件只面向**简单的、带文本层的 PDF 演示稿**：页数少、主要是普通文字/列表、少量简单形状、独立照片或 Logo、少量结构清楚的表格，并接受 Agent 辅助重建加人工复核。
+>
+> **不适用的复杂稿包括：**扫描/图片型 PDF、复杂图表/流程图/关系图、密集公式、复杂多栏版面、复杂或超大表格、大量旋转/阴影/艺术字、动画音视频，以及要求严格像素级还原、批量化或无人值守交付的任务。遇到这些情况，请改用专业工具或人工制作。
+>
+> **开始前先做 1–5 页小样，并跑 `quality_gate.py preflight`。** 即使在制作过程中，只要发现某一页明显超出上述简单范围，也应停止并说明“不适用”，不要硬做或用整页截图冒充可编辑结果。
 
-很多 PDF→PPT 工具做出来的东西，只能算“有版式的幻灯片图片”：文件后缀是 `.pptx`，但文字选不动，表格改不了，照片也不是独立对象。这种活，交付时很容易被一句“那你现场改一下标题”问住。
+## 它是什么，不是什么
 
-本项目把一次真实转换里摸出来的纪律，整理成可以反复执行的 DSH skill：
+这是一个 **DSH 工作流 skill + 验收工具集**，不是一键转换器，也不是通用 PDF 重排引擎。
 
-- **先看再动**：逐页分析 PDF 的文本层、图片、绘图，先写逐页路线（A 图文 / B 关系形状 / C 可视图 / D 真实表格），再开始制作；
-- **原生优先**：标题、正文、列表、图注、页眉、页脚、页码都用原生可编辑文本；照片、证书、Logo 各自独立；
-- **真表不糊弄**：真实二维数据表先做单页原生表格小样，通过逐格验证、PowerPoint 实际渲染和 COM 行高实测后，才批量；
-- **能验证**：文本召回、逐格核验、实际 PowerPoint 渲染、旧页回归、SHA-256 清单和 ZIP 完整性，都有脚本可复查；
-- **跨版本可用**：对齐 OOXML 2007 基线，并做 `.pptx → .ppt → 重开 → .pptx` 往返验证，覆盖 PowerPoint 2007 到 Office 365 的 PPT/PPTX 使用场景（详见下文“兼容性”）。
+它做的事是：把简单演示稿里的标题、正文、列表等做成原生可编辑文字；把照片、Logo 等保留为独立图片；有简单表格时先做单页原生 `<a:tbl>` 小样；再用文本审计、对象审计、实际 PowerPoint 渲染、旧页回归等脚本验收。
 
-## 兼容性：从 PowerPoint 2007 到 Office 365
+它**不承诺**：
 
-这次把“兼容”落成了三层能拿证据说话的门槛，而不是一句口号。
+- 处理任意 PDF 或任意复杂版式；
+- 对扫描件自动 OCR 并转换为可编辑文字；
+- 把 PDF 重新构思成新的演示结构；
+- 一键完成全部转换或无人值守产出；
+- 达到像素级一致，或替代人工设计与终审。
 
-### L0 · OOXML 2007 静态基线
+## v0.1.1 更新：质量工具增强
 
-交付 `.pptx` 只使用 ECMA-376 1st edition（Office 2007 已有）的命名空间和常见元素；`compat_audit.py` 会检查有没有混入 2010 年以后才有的 `p14` / `a14` / `p15` 之类扩展，同时检查 XML 是否良构、关系目标是否都在。
+新增统一入口 `skill/scripts/quality_gate.py`：
 
-实测里，50 页原始成品一开始在 `ppt/presProps.xml` 带了 2 个 p14 元数据元素。用 `--fix` 精确移除那段 extLst 后，`baseline_2007_clean=true`；并且清理前后实际渲染的 50 页 PNG **50/50 哈希相同**——说明这次清理没改到任何观感。
+```powershell
+python skill/scripts/quality_gate.py doctor
+python skill/scripts/quality_gate.py preflight --pdf D:/in/deck.pdf
+python skill/scripts/quality_gate.py audit --pdf D:/in/deck.pdf --pptx D:/out/final.pptx --out-dir D:/work/quality_gate
+```
 
-### L1 · Office 16 实机
+- `doctor`：检查 Python 3.12、锁定依赖、核心 helper、可选导出器与 PowerPoint/LibreOffice 可见性；不启动 PowerPoint。
+- `preflight`：只检查 PDF 有没有可用文本层。发现扫描/无文本页会明确失败（`no_text_layer`），不调用 OCR，也不改文件；需要用户明确使用 `--allow-empty-text-pages`。
+- `audit`：合并页数、扫描预检、文字覆盖、notes/占位、对象审计与 OOXML 2007 静态基线；`--out-dir` 留下 JSON/TXT 证据包。退出码 `0` 通过（可能是 `PASS_WITH_WARNINGS`），`1` 是硬失败，`2` 是用法/依赖错误。
+- 依赖版本已锁定；缺少 `ppt-master-comfyui` 导出器时，`export_pptx_local.py` 会在导入前给出明确路径/安装提示。
+- 新增纯合成的公开回归：16:9 四页、4:3 一页、扫描页一页；含删字、残留表占位、备注、非 2007 基线和损坏 PDF 等负例。测试过程不需要 PowerPoint，也不调用外部网络服务。
 
-本机是 Microsoft PowerPoint **16.0 build 4266**。实际打开、逐页导出 1280×720 PNG、COM 读表行高、逐页目视，这些常规验收一律照做。
+`quality_gate.py` 的详细用法、退出码和**未覆盖范围**见 `skill/references/QUALITY_TOOLS.md`。它是**静态检查入口**，不替代实际 PowerPoint 渲染、原生表 COM 行高、目视保真、旧页回归或 `.ppt` 往返。
 
-### L2 · `.ppt` ↔ `.pptx` 往返
-
-用 PowerPoint 把 `.pptx` 另存为 PowerPoint 97–2003 `.ppt`，重新打开统计，再另存回 `.pptx`：
-
-- 往返前后都是 **50 页、10 张表、312 个顶层 shape**，`status=ok`；
-- `roundtrip_check.py` 结果为 `ok=true`：slide 尺寸一致，表数逐页一致，全部 **15,862 个文本字符逐页精确相同**；对象审计仍是 1043 个递归对象、notes=0、placeholders=0；
-- 旧 `.ppt` 与 `.pptx` 各用 PowerPoint 实际渲染一次：50 页平均 MAE **0.748/255**、差值 >20 的像素占 **0.95%**，最大单页 MAE 5.854。并排看过最大差异页（page20），只是重存带来的抗锯齿差别，没有错位、缺字或表格/图片变化。
-
-### 说句大实话
-
-本机只装了 Office 16，**没有 PowerPoint 2007/2010/2013/2016 的每一代实机**，所以我们不会虚报“每代都打开测过”。能做到的最高本地级别是 **L0 + L1 + L2**：ECMA-376 2007 静态基线、Office 16 实际渲染、旧 `.ppt` 往返；`docs/VALIDATION.md` 里写明了没做的那一部分。
-
-## 安装（DSH）
+## 安装与运行环境
 
 1. 打开 DSH 的 **Plugins** 页面，用 **Add plugin** 选择本项目目录（含 `package.json`、`cordis.patch.yml`）。也可以让 Agent 调 `plugin_manager install_bundle`，target 指向这个目录。
 2. 启用 **PDF转PPT逆转器**。它是 Host-only bundle：只注册一张 skill，不启动服务、不改主题或快捷键、不联网。
-3. 新会话里对 Agent 说：
+3. 新会话里明确从一小份简单稿开始：
 
 ```text
-用 pdf-pptx-reverser 把 D:/path/to/deck.pdf 转成可编辑 PPTX，先逐页分析并列出路线。
+用 pdf-pptx-reverser 先试做这份简单 PDF 的前 3 页，给我逐页路线和样张；如果超出简单转换范围就停下来告诉我。
 ```
 
-也可以直接 `skill({ name: "pdf-pptx-reverser" })` 加载说明；关闭插件即移除该 skill。
+### 最低需求（按用途分层）
 
-环境：DSH `^0.3.0-rc.2`（已在 0.3.0-rc.2 安装并加载）；Python 依赖见 `requirements.txt`（`pymupdf`、`Pillow`、`python-pptx`、`lxml`、`numpy`）。导出引擎建议同时安装 `ppt-master-comfyui` skill。高保真验收需要 Windows + Microsoft PowerPoint 16。
+| 用途 | 需要什么 | 说明 |
+|---|---|---|
+| **基础：运行 Skill 的分析/路线及静态质检** | DSH `^0.3.0-rc.2`、Python 3.12、精确锁定的 `requirements.txt`（`pymupdf==2.2`、`Pillow==13.0.0`、`python-pptx==1.0.2`、`lxml==6.2.1`、`numpy==2.5.5`） | **不需要 PowerPoint，也不需要 `ppt-master-comfyui`** 即可运行 `doctor`、`preflight`、`audit`。本版只在 Windows 11 实测，其他系统未验证。 |
+| **完整转换：重建并导出 PPTX** | 在上述基础上另需 `ppt-master-comfyui`（本版验证到 `6.10.0`，可用 `PPT_MASTER_SKILL_DIR` 指定目录）及其 `scripts/svg_to_pptx.py`、`scripts/attribution_guard.py` | 缺目录或关键脚本时 `export_pptx_local.py` 会直接报错。 |
+| **高保真验收/完整交付** | 另需 Windows + Microsoft PowerPoint 桌面版 COM（本版实测 PowerPoint 16，16.0 build 4266） | 没有 PowerPoint 时只能做静态质检，不能宣称完成高保真渲染、COM 行高和完整交付验收；LibreOffice 只作为可选的查看/诊断工具，`quality_gate.py` 不执行渲染。 |
+
+## 简单稿的推荐流程
+
+0. 先跑 `quality_gate.py doctor`，再跑 `quality_gate.py preflight --pdf <输入>`；报告 `no_text_layer` 就停，不要按可编辑稿硬做。
+1. 只取一小段（建议 1–5 页）简单样张；先写逐页路线（图文 / 关系形状 / 可视图 / 真实表格），确认这些页确实在简单范围内。
+2. 用 `pdf_probe.py` 查看文本层、图片和绘图清单；看不够就停下来告诉用户不适用。
+3. 逐页用 SVG 重建并导出 PPTX；跑 SVG 质量门和 `quality_gate.py audit`。
+4. 有简单表格就老老实实先做单页小样：`native_tables.py insert` → `verify` → PowerPoint 实际渲染。
+5. 最终做完整验收：PowerPoint 16 实际渲染、文本审计、旧页回归、兼容性审计和 `.ppt` 往返核对。具体命令见 `skill/SKILL.md` 与 `skill/references/`。
 
 ## 包里有什么
 
 ```text
 package.json / cordis.patch.yml / index.js / icon.svg
-locale/{zh,en}.json          插件页标题/说明
-skill/SKILL.md               技能主说明（模型加载）
-skill/references/            WORKFLOW / NATIVE-TABLES / PITFALLS / COMPATIBILITY
+locale/{zh,en}.json          插件页标题/说明（含适用范围）
+skill/SKILL.md               技能主说明与简单/复杂边界
+skill/references/            WORKFLOW / QUALITY_TOOLS / NATIVE-TABLES / PITFALLS / COMPATIBILITY
 skill/templates/             PAGE_ROUTES / RESULT_REPORT / PILOT_REPORT 模板
-skill/scripts/               pdf_probe / native_tables / audit_text / compat_audit / ...
-tests/smoke_test.py          合成小样自测
+skill/scripts/               quality_gate / pdf_probe / native_tables / audit_text / compat_audit / ...
+tests/smoke_test.py          原有合成小样自测
+tests/quality_tools_test.py  v0.1.1 公开回归（正常样例 + 故意失败样例，无 Office/网络）
+tests/fixture_factory.py     16:9、4:3 与扫描页合成样例生成器
 docs/VALIDATION.md           验证记录
+docs/RELEASE_REPORT_v0.1.1.md  本版发布审阅报告
+docs/GITHUB_RELEASE_v0.1.1.md  GitHub Release 文案草稿
 ```
 
-## 首次使用怎么走
+## 验证摘要
 
-1. `pdf_probe.py` 渲染页面并列出文本、图片、绘图清单；逐页看 PNG 与文本层，先写 `PAGE_ROUTES_*.md`。
-2. 用 SVG 逐页重建，跑 `svg_quality_checker.py` gate；用 `export_pptx_local.py` 导出 `--no-notes`。
-3. 有真表就老老实实先做单页小样：`native_tables.py insert` → `verify` → PowerPoint 实际渲染 → COM 实量行高。
-4. 合并全部表 → 最终 PPTX → PowerPoint 16 每页导出 PNG → 文本审计、旧页回归、manifest/ZIP。
-5. 最后跑兼容三步：`compat_audit.py` 查 2007 基线；必要时 `--fix` 后重渲染比哈希；`save_legacy_ppt.ps1` + `roundtrip_check.py` 做 `.ppt` 往返。
+本次 v0.1.1 本地验证：
 
-每步命令、payload 结构、坐标单位（PDF pt 还是 SVG px）、裁图与 Pattern 裁剪等细节，都放在 `skill/references/`。
+- `selfcheck.py` → PASS；`smoke_test.py` → PASS；`quality_tools_test.py` → PASS；`doctor` → OK；
+- 公开合成样例：16:9 四页（含 1 张合并单元格的原生表）与 4:3 一页通过统一静态审核；扫描页被 `preflight` 拦下；
+- 负例：删字、残留表占位、备注、非 2007 基线、页数不等、越界页码、损坏 PDF、缺少导出器均得到明确失败/错误；
+- 手动实跑验证了中文/空格/相对路径、非连续页码和证据目录复用清理；
 
-## v0.1.0 验证结果（摘要）
+**历史记录不等于适用承诺：** 仓库 `docs/VALIDATION.md` 保留了 v0.1.0 的技术记录（其中有一份特定复杂工程）；那是一次大量人工/Agent 协作的历史案例，不代表本插件可以处理任意复杂演示稿，也不作为 v0.1.1 的推荐场景。
 
-用一份真实的 50 页工程（10 张原生表、509 个原生文本框、228 个独立图片）回归：
-
-- 原生表 10 张逐格 `errors=[]`，530 个有效格；COM 实测行高与设计一致；
-- 新增 10 页文本审计 `missing=0 / extra=0`；
-- PowerPoint 16 实际渲染 50 页 1280×720 PNG，旧 40 页 PNG 哈希 40/40 一致；
-- 旧 225 个 ZIP 部件中 220 个 SHA-256 相同，仅 5 个包级部件因追加而变化；
-- 兼容：2007 baseline clean（`--fix` 后）+ 50 页渲染哈希不变；`.ppt` 往返后 50 页/10 表/15,862 字符完全一致；往返渲染均值 MAE 0.748/255；
-- `selfcheck.py` PASS，`smoke_test.py` PASS（含 PDF→probe→文本审计→原生表→行高→manifest 的合成端到端）。
-
-详细证据：`docs/VALIDATION.md`。
+详细数据见 `docs/VALIDATION.md` 和 `docs/evidence/quality_tools_v0_1_1.json`。
 
 ## 已知限制
 
-- 它是**工作流 skill + 取证工具**，不是一键转换器；具体页面的 SVG 仍需要 Agent 按源页重建（或复用已验证的 builder 模板）。
-- 高保真验收依赖 Windows + PowerPoint COM；没有 PowerPoint 时只能用 LibreOffice 渲染并明确标注较低等级。
-- 本机无 PowerPoint 2007–2016 每一代实机，只做到 L0+L1+L2，不冒充 L3（逐代历史实机）。
-- 很复杂的可视图/图表，先和用户确认是重建还是允许位图保留；本 skill 不授权静默整页截图。
-- `ppt-master-comfyui` 导出器在 Windows 上若因 `Path.mkdir(mode=0o700)` 报错，用包内 `export_pptx_local.py` 包装（需能定位到 ppt-master-comfyui 安装目录，可用 `PPT_MASTER_SKILL_DIR`）。
-- v0.1.0 不提供 UI 页面，只在 Plugins 里注册一项 skill；不收集、不上传任何文档数据。
+- 不是一键转换器；具体页面仍需要 Agent 按简单页面路线重建，超出范围就应停止。
+- 没有 OCR；`preflight` 只做预检和明确报错，不会把扫描页变成可编辑文字。
+- `quality_gate.py` 不替代 PowerPoint 实际渲染、COM 表行高、目视保真、旧页回归或 `.ppt` 往返。
+- 本机没有 PowerPoint 2007/2010/2013/2016 每一代实机；兼容性只到 L0（OOXML 2007 静态基线）+ L1（Office 16 实机）+ L2（`.ppt` 往返）的历史验证，不宣称逐代实机通过。
+- `ppt-master-comfyui` 导出器路径与版本不同可能影响导出；本版验证到 6.10.0，缺目录/关键脚本会明确报错。
+- v0.1.1 不提供独立 UI 页面，只在 Plugins 里注册一项 skill；不收集、不上传任何文档数据。
 
 ## 自检
 
 ```powershell
 python skill/scripts/selfcheck.py
 python tests/smoke_test.py
+python tests/quality_tools_test.py
 ```
 
 ## License

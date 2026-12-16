@@ -1,4 +1,47 @@
-# Validation record — 0.1.0
+# Validation record
+
+## v0.1.1 质量工具增强（2026-12-16）
+
+本验证只覆盖简单 PDF 演示稿与质量工具自身；**不表示复杂稿可交付，复杂稿不适用**。历史 50 页工程只作为 v0.1.0 技术回归记录保留。
+
+最低需求采用分层口径：基础使用与静态质检只需 DSH、Python 3.12 和锁定依赖（不需要 PowerPoint 或 `ppt-master-comfyui`）；完整转换导出另需 `ppt-master-comfyui`；高保真验收另需 Windows + Microsoft PowerPoint 桌面版 COM（本版实测 PowerPoint 16）。本版仅在 Windows 11 实测。
+
+环境：Windows 11 / Python 3.12.10 / DSH 0.3.0-rc.2；`requirements.txt` 精确锁定并通过 doctor：`pymupdf 2.2`、`Pillow 13.0.0`、`python-pptx 1.0.2`、`lxml 6.2.1`、`numpy 2.5.5`；`ppt-master-comfyui 6.10.0` 可见；PowerPoint COM ProgID 可见（doctor 未启动 PowerPoint，不是本次渲染验收）。
+
+### 1. 新入口
+
+| 命令 | 本次结果 |
+|---|---|
+| `python skill/scripts/quality_gate.py doctor` | `OK`，exit 0；Python、5 个锁定依赖、核心 helper、导出器 6.10.0、COM ProgID、LibreOffice 诊断全部可见 |
+| `python skill/scripts/quality_gate.py preflight --pdf <fixture>` | 4 页 16:9 样例与 1 页 4:3 样例 PASS；1 页纯图片扫描样例 FAIL（exit 1，`no_text_layer`）；加 `--allow-empty-text-pages` 后 `PASS_WITH_WARNINGS`（exit 0，不比对无文本页） |
+| `python skill/scripts/quality_gate.py audit --pdf <fixture> --pptx <fixture> --out-dir <dir>` | 16:9 4 页样例（1 张合并单元格的原生表）PASS；4:3 1 页样例 PASS；均输出 `quality_report.json/txt`、`preflight.json`、`text_audit.json`、`deck_audit.json`、`compat_audit.json` |
+| `python skill/scripts/quality_gate.py audit --pptx <已有50页清理稿>` | **仅结构范围** `PASS_WITH_WARNINGS`，exit 0：50 slides / tables 10 / notes_parts 0 / placeholders 0 / baseline_2007_clean=true；2 个渐变文字 run 作为人工提醒，不直接判失败。没有配套 PDF，因此未做文字覆盖比对 |
+
+### 2. 公开回归（不调用 Office 或外部服务）
+
+```text
+python skill/scripts/selfcheck.py        → SELFCHECK PASS
+python tests/smoke_test.py               → SMOKE TEST PASS
+python tests/quality_tools_test.py       → QUALITY TOOLS TEST PASS
+```
+
+`tests/fixture_factory.py` 生成 3 组完全合成样例：`editable_16x9`（4 页，原生文字/形状/图片/带纵横向合并的原生表）、`editable_4x3`（1 页）、`scanned`（1 页纯扫描图片）。`quality_tools_test.py` 实际覆盖：
+
+- 正常样例：统一审核 exit 0、文字 `missing=0/extra=0`、notes/占位为空、2007 基线为真、证据文件存在；
+- 扫描样例：预检/审核 exit 1，报告 `no_text_layer`；显式接受无文本页后为 `PASS_WITH_WARNINGS`，并提醒大面积无文字图片；
+- 负例：删掉源文字 → `text_missing`；残留 `p1-native-table-slot` → `table_placeholder`；加备注 → `notes_present`；未清理的 python-pptx 默认模板 → `compat_2007_baseline`；PDF/PPTX 页数不等 → `page_count_mismatch`；越界页码 → exit 2；
+- 导出器路径：正常 `--help` exit 0；把 `PPT_MASTER_SKILL_DIR` 指向不存在目录时，在导入导出器前给出缺少的目录/文件并以 exit 1 退出。
+- 手动实跑补充：中文/带空格/相对路径通过；复用同一 `--out-dir` 时只清理本工具旧证据并保留用户其他文件（已加回归）；多页同类问题在摘要中合并为 `第 1-6 页`（已加单测）；损坏 PDF 给出“无法打开 PDF...”中文提示并以 exit 2 退出（已加回归）。
+
+### 3. 尚未验证
+
+- 没有调用 OCR，也没有给扫描页自动生成可编辑文字；`v0.1.1` 的扫描处理只做“预检后明确失败/显式接受”。
+- `quality_gate.py` 是静态入口，没有替代或重跑真实 50 页工程的 PowerPoint 实渲染、COM 表行高、逐页目视、旧页回归和 `.ppt` 往返；这些仍引用 v0.1.0 的历史实机证据。
+- 新增的 `.github/workflows/quality.yml` 未在本机推送触发；其命令与本地同一套无 Office 测试一致。
+
+---
+
+# Validation record — 0.1.0（历史记录）
 
 验证日期：2026-12-16。环境：Windows / DSH **0.3.0-rc.2** / Python 3.12 + `pymupdf`, `Pillow`, `python-pptx`, `lxml`, `numpy` / Microsoft PowerPoint 16.0。
 

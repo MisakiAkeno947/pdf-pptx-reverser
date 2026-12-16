@@ -1,8 +1,8 @@
 {
   "name": "dsh-skill-pdf-pptx-reverser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "PDF转PPT逆转器 — DeepSeek Harness 的 PDF→可编辑 PPTX 工作流 skill 插件（v0.1.0 初始版本）。",
+  "description": "PDF转PPT逆转器 — 仅适用于简单 PDF 演示稿的 DSH 可编辑 PPTX 工作流 skill 插件（含质量工具增强）。",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -18,6 +18,10 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
+    "requirements.txt",
+    "docs",
+    "tests/*.py",
+    "tests/fixtures",
     "skill"
   ],
   "engines": {

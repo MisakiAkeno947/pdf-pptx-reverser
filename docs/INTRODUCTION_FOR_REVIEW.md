@@ -1,5 +1,7 @@
 # 项目介绍 · 审阅稿 v2（v0.1.0）
 
+> 历史快照：本文记录 **v0.1.0** 的交付。v0.1.1 的质量工具增强与适用边界见 `README.md` 和 `skill/references/QUALITY_TOOLS.md`。
+
 ## PDF转PPT逆转器 v0.1.0
 
 **一句话：** 给 DeepSeek Harness 的 PDF → 可编辑 PPTX skill 插件。它不做“每页拍一张图”的伪转换，而是把文字、表格和图片重新做成真正能改的 PowerPoint。

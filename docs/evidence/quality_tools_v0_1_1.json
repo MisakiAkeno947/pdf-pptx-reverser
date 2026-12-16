@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-16",
+  "version": "0.1.1",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "dsh": "0.3.0-rc.2",
+    "locked_packages": {
+      "pymupdf": "2.2",
+      "Pillow": "13.0.0",
+      "python-pptx": "1.0.2",
+      "lxml": "6.2.1",
+      "numpy": "2.5.5"
+    },
+    "ppt_master_comfyui": "6.10.0",
+    "powerpoint_com_progid_visible": true,
+    "note": "doctor did not launch PowerPoint; this is not a rendering approval."
+  },
+  "minimum_requirements_policy": {
+    "basic_skill_and_static_quality_gate": [
+      "DSH ^0.3.0-rc.2", "Python 3.12", "requirements.txt pinned dependencies"
+    ],
+    "basic_does_not_require": ["Microsoft PowerPoint", "ppt-master-comfyui"],
+    "full_conversion_export_also_requires": "ppt-master-comfyui (validated with 6.10.0)",
+    "high_fidelity_acceptance_also_requires": "Windows + Microsoft PowerPoint desktop COM (tested with PowerPoint 16, 16.0 build 4266)",
+    "validated_os": "Windows 11",
+    "other_os": "not verified"
+  },
+  "commands": {
+    "python skill/scripts/selfcheck.py": "SELFCHECK PASS (exit 0)",
+    "python tests/smoke_test.py": "SMOKE TEST PASS (exit 0)",
+    "python tests/quality_tools_test.py": "QUALITY TOOLS TEST PASS (exit 0)",
+    "python skill/scripts/quality_gate.py doctor": "OK (exit 0)"
+  },
+  "public_fixtures": {
+    "editable_16x9": {
+      "pages": 4,
+      "status": "PASS",
+      "text_missing": 0,
+      "text_extra": 0,
+      "slides": 4,
+      "tables": 1,
+      "notes_parts": 0,
+      "placeholders": 0,
+      "baseline_2007_clean": true,
+      "evidence_files": [
+        "quality_report.json",
+        "quality_report.txt",
+        "preflight.json",
+        "text_audit.json",
+        "deck_audit.json",
+        "compat_audit.json"
+      ]
+    },
+    "editable_4x3": {
+      "pages": 1,
+      "status": "PASS",
+      "slides": 1,
+      "size_in": [10.0, 7.5],
+      "baseline_2007_clean": true
+    },
+    "scanned": {
+      "pages": 1,
+      "preflight_status": "FAIL",
+      "preflight_issue": "no_text_layer",
+      "explicit_override_status": "PASS_WITH_WARNINGS",
+      "note": "No OCR; the zero-text page is skipped from text comparison, never treated as 0=0 proof."
+    },
+    "negative_cases_detected": [
+      "text_missing",
+      "table_placeholder",
+      "notes_present",
+      "compat_2007_baseline",
+      "page_count_mismatch"
+    ]
+  },
+  "existing_deck_structure_only": {
+    "source": "tests/evidence/compat_clean_p01_p50.pptx (v0.1.0 handoff copy; gitignored)",
+    "scope": "pptx_only",
+    "status": "PASS_WITH_WARNINGS",
+    "exit_code": 0,
+    "slides": 50,
+    "tables": 10,
+    "notes_parts": 0,
+    "placeholders": 0,
+    "baseline_2007_clean": true,
+    "gradient_text_runs_reported_as_warning": 2,
+    "text_comparison_performed": false,
+    "not_an_office_rerender": true
+  },
+  "manual_run_fixes": [
+    "Reusing --out-dir now removes only this tool's stale evidence files and keeps unrelated files.",
+    "Repeated per-page issues are grouped by page range in the human summary; JSON keeps all issues.",
+    "A corrupt/unreadable PDF now gives a clear Chinese error with exit code 2."
+  ],
+  "not_done": [
+    "No OCR or automatic editable rebuild for scanned pages.",
+    "No new PowerPoint render, COM row-height measurement, visual review, old-page regression, or .ppt roundtrip for the v0.1.0 real deck.",
+    "GitHub Actions workflow was added but not triggered by a push in this environment."
+  ]
+}

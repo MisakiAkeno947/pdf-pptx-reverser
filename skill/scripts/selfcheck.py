@@ -61,8 +61,14 @@ def main():
                 "templates/PAGE_ROUTES_TEMPLATE.md", "templates/RESULT_REPORT_TEMPLATE.md",
                 "templates/PILOT_REPORT_TEMPLATE.md"):
         if not (SKILL / rel).is_file(): fail("missing " + rel)
-    for script in ("compat_audit.py", "roundtrip_check.py", "image_diff.py", "save_legacy_ppt.ps1"):
+    for script in ("compat_audit.py", "roundtrip_check.py", "image_diff.py", "save_legacy_ppt.ps1",
+                   "quality_gate.py", "skill_env.py"):
         if not (HERE / script).is_file(): fail("missing " + script)
+    req_lines = [line.split("#", 1)[0].strip() for line in
+                 (REPO / "requirements.txt").read_text(encoding="utf-8").splitlines()]
+    pinned = [line for line in req_lines if "==" in line and not line.startswith("-")]
+    if len(pinned) < 5: fail("requirements.txt is not fully pinned")
+    print("pinned requirements: OK (%d)" % len(pinned))
     print("references/templates: OK")
     print("SELFCHECK", "PASS" if ok else "FAIL")
     sys.exit(0 if ok else 1)

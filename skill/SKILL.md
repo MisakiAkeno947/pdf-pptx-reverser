@@ -1,13 +1,21 @@
 ---
 name: pdf-pptx-reverser
-description: 把 PDF 演示稿逆向重建为真正可编辑的 PPTX：逐页路线，原生文字，独立照片/证书/Logo，真实二维表先单页小样再做原生 <a:tbl> 逐格填回，并以文本、逐格、PowerPoint 实际渲染与旧页回归验收；通过 OOXML 2007 基线审计和 .ppt/.pptx 往返适配 PowerPoint 2007–365。Turn a PDF slide deck into a genuinely editable PowerPoint deck.
-whenToUse: 用户要求把 PDF 演示稿转为可编辑 PPTX，继续/修复/验收已有 PDF→PPT 项目，或需要检查一段转换是否真的可编辑时使用。
+description: 仅用于“简单”PDF 演示稿的辅助重建为可编辑 PPTX：页面有文本层，内容主要是少量普通文字、简单形状、独立图片和简单表格；复杂稿不适用——扫描/图片型 PDF、复杂图表与流程图、密集公式、复杂多栏版式、复杂表格或大规模高保真生产请改用专业工具或人工。复杂程度是否合适先用 quality_gate.py preflight 和人工判断。Turn only simple PDF slide decks into editable PowerPoint decks; not for complex layouts or scanned documents.
+whenToUse: 用户要求把简单的、带文本层的 PDF 演示稿转为可编辑 PPTX，或对既有输出做质量验收时使用。若输入是扫描件、复杂图表/公式/多栏版面、复杂表格或要求严格像素级/大规模交付，不要使用本技能，先明确告知不适用。
 ---
 
-# PDF → 可编辑 PPTX 逆转器（v0.1.0）
+# PDF → 可编辑 PPTX 逆转器（v0.1.1）
 
-> 适用：把 PDF 演示稿逆向重建成真正可编辑的 PowerPoint；也用于续做、修复、验收已有转换项目。
+> 适用：把**简单的 PDF 演示稿**（有文本层、少量普通文字/简单形状/独立图片/简单表格）逆向重建成真正可编辑的 PowerPoint；也用于续做、修复、验收已有转换项目。
 > `SKILL_DIR` 是本技能资源的绝对目录（加载结果 `<skill_resources>` 会给出）。下面命令中的 `$SKILL_DIR` 都替换成该目录。
+
+## 适用范围（硬限制，先读）
+
+**本 Skill 仅适用于简单 PDF 演示稿的辅助转换；复杂 PDF 演示稿不适用。**
+
+- **可以尝试的简单稿：**带完整文本层；建议先做 1–5 页小样；页面主要是标题、段落/列表、少量简单形状、独立照片/Logo；如果有表格，只是少量结构清晰的表；用户接受 Agent 辅助 + 人工复核，并愿意在 PowerPoint 中打开验收。
+- **复杂稿不要接：**扫描/图片型 PDF（无文本层）；有大量复杂关系图、流程图、数据图/Excel 图表、3D/艺术字/密集公式；多栏杂志式排版；大量旋转、裁切、嵌套组合、浮动装饰；复杂合并/超大表格；动画、音视频；要求严格像素级还原、批量无人值守或高一致交付的稿件。
+- **随时可以停止：**即使 preflight 通过，如果读稿后发现某一页复杂度明显超出上述“简单稿”，应停止这一页/整个任务，向用户说明“本 v0.1.1 仅面向简单转换，复杂稿不适用”，建议改由人工或更专业的工具处理，**不要硬做、不要静默用整页图片替代**。
 
 ## 硬规则（不得妥协）
 
@@ -21,10 +29,12 @@ whenToUse: 用户要求把 PDF 演示稿转为可编辑 PPTX，继续/修复/验
 
 ## 推荐工具链
 
-- 若已安装 `ppt-master-comfyui` skill：按它的 Quick / Generate PPTX 路线用 SVG→DrawingML 导出；只用它已通过 gate 的 SVG 转 PPTX 工具。它提供 `svg_quality_checker.py`、`svg_to_pptx.py` 等。
+- **最低需求按用途分层：**基础使用与静态质检（`doctor` / `preflight` / `audit`）需要 DSH、Python 3.12 和锁定的 `requirements.txt`，**不需要** PowerPoint 或 `ppt-master-comfyui`；完整转换导出另需 `ppt-master-comfyui`（本版验证到 6.10.0）；高保真验收另需 Windows + Microsoft PowerPoint 桌面版 COM（本版实测 PowerPoint 16，16.0 build 4266）。
+- 完整转换时按 `ppt-master-comfyui` 的 Quick / Generate PPTX 路线用 SVG→DrawingML 导出；只用它已通过 gate 的 SVG 转 PPTX 工具。它提供 `svg_quality_checker.py`、`svg_to_pptx.py` 等。
 - 本技能自带独立验收/取证脚本（见文末速查），不依赖 `ppt-master-comfyui`。
 - Python 依赖：`pymupdf`、`Pillow`、`python-pptx`、`lxml`、`numpy`（见 `requirements.txt`）。在 DSH 里先用 `load_workspace_dependencies` 取 Python；若该解释器缺 `pymupdf` 等，征得用户同意后安装，或用用户已可用的 Python。
-- 高保真验收需要 Windows + Microsoft PowerPoint COM（`C:/Windows/SysWOW64/WindowsPowerShell/v1.0/powershell.exe`）。没有 PowerPoint 时可用 LibreOffice 渲染，但必须注明验收等级较低。
+- 高保真验收需要 Windows + Microsoft PowerPoint COM（`C:/Windows/SysWOW64/WindowsPowerShell/v1.0/powershell.exe`）。没有 PowerPoint 时只能做静态质检并如实说明；LibreOffice 仅作可选查看/诊断，不是已完成验收的替代证明。
+- **质量工具入口（v0.1.1）：**换机器先跑 `quality_gate.py doctor`；看 PDF 先跑 `preflight`；阶段检查跑 `audit --pdf ... --pptx ... --out-dir ...`。它把扫描预检、文本/对象/兼容检查合成一个退出码，但**只是静态入口，不替代 PowerPoint 实渲染、COM 行高、旧页回归和往返验收**。详见 `references/QUALITY_TOOLS.md`。
 
 ## 先读参考（按需）
 
@@ -34,6 +44,7 @@ whenToUse: 用户要求把 PDF 演示稿转为可编辑 PPTX，继续/修复/验
 | `references/NATIVE-TABLES.md` | PDF 有真实二维表，需要做小样、payload、逐格验证、行高实测 |
 | `references/PITFALLS.md` | 设计装图、裁图、坐标、文本、导出、COM 时 |
 | `references/COMPATIBILITY.md` | PowerPoint 2007→Office 365 / `.ppt`+`.pptx` 兼容标准、命令与实测结果 |
+| `references/QUALITY_TOOLS.md` | v0.1.1 `doctor` / `preflight` / `audit` 的用法、退出码、证据文件和边界 |
 | `templates/PAGE_ROUTES_TEMPLATE.md` | 写逐页路线 |
 | `templates/RESULT_REPORT_TEMPLATE.md` | 写最终结果报告 |
 | `templates/PILOT_REPORT_TEMPLATE.md` | 写真表小样报告 |
@@ -42,12 +53,15 @@ whenToUse: 用户要求把 PDF 演示稿转为可编辑 PPTX，继续/修复/验
 
 ### 0. 开工前核对（不改源）
 
+- 先跑 `& $py -X utf8 "$SKILL_DIR/scripts/quality_gate.py" doctor`；缺必装依赖先处理。PowerPoint/导出器缺失在 doctor 里只警告，但高保真验收仍需 PowerPoint。
 - 确认输入 PDF 的绝对路径、页数、页面尺寸（通常是 960×540 pt）与 SHA-256；把它视为只读。
 - 若是续做/交接包：先读包里的 `QUICKSTART_*.md`，再核对 manifest、ZIP `testzip`、基线成品 SHA-256。把本轮新证据写到新文件名，不覆盖旧证据。
 - 建独立工作目录/证据目录，所有报告、分析、渲染都放在成品 PPT 之外。
 - 逐页范围要明确（例如 41–50），不要预设后面页面结构。
 
 ### 1. 逐页侦察（先不做稿）
+
+先看有没有扫描页：`& $py -X utf8 "$SKILL_DIR/scripts/quality_gate.py" preflight --pdf "$pdf"`。若退出 1（`no_text_layer`），先告诉用户这些页没有可提取文本层，需要 OCR 或由用户明确接受纯图片页；**不要静默把它们当普通可编辑页，也不要默认用整页图片替代**。
 
 ```powershell
 $py = '<带依赖的 Python 可执行文件>'   # 按本机实际路径替换
@@ -101,6 +115,16 @@ $py = '<带依赖的 Python 可执行文件>'   # 按本机实际路径替换
 6. 插入后必须做 PowerPoint COM 实测：PowerPoint 的行/段落默认样式会把行撑高；只有实测行高=设计值才算过。详见 `references/NATIVE-TABLES.md`。
 
 ### 6. 验收（逐项留证据）
+
+先跑统一静态检查（文本/对象/兼容；`--pages` 只限制文本比对，对象/兼容看整个 PPTX）：
+
+```powershell
+& $py -X utf8 "$SKILL_DIR/scripts/quality_gate.py" audit --pdf "$pdf" --pptx "$final_pptx" --out-dir "$work/quality_gate"
+# 或省略 PDF 只做结构检查（报告会标 scope=pptx_only，未做文字覆盖比对）
+& $py -X utf8 "$SKILL_DIR/scripts/quality_gate.py" audit --pptx "$final_pptx" --out-dir "$work/quality_gate_structure"
+```
+
+静态检查 exit 0（`PASS` 或 `PASS_WITH_WARNINGS`）只是阶段通过；还必须继续下面的完整验收。
 
 ```powershell
 # 文本召回：NFKC 归一化 + 去空白后的字符多重集必须 missing=0 / extra=0
@@ -163,6 +187,7 @@ PowerPoint 实际渲染与 COM 行高：
 | `save_legacy_ppt.ps1 -PptxPath ... -OutDir ...` | PowerPoint SaveAs `.ppt` → 重开 → 回存 `.pptx` 的可移植性往返 |
 | `roundtrip_check.py original roundtrip` | 往返后 slide 数/尺寸/表数/逐页文本完全相同 |
 | `image_diff.py <dirA> <dirB> --pages ...` | 对两次 PowerPoint 渲染做 MAE/差异像素计量 |
+| `quality_gate.py doctor|preflight|audit ...` | v0.1.1：环境体检、扫描页预检、统一静态验收与 JSON/TXT 证据 |
 
 ## 快速避坑（细节见 references/PITFALLS.md）
 
@@ -175,6 +200,7 @@ PowerPoint 实际渲染与 COM 行高：
 
 ## 完成标准（DoD）
 
+- [ ] `quality_gate.py audit` 静态检查 exit0（PASS/PASS_WITH_WARNINGS）；警告已解释；明确它不替代下方实机项。
 - [ ] 逐页分类/路线先写；A/B/C/D 明确，无未授权整页截图。
 - [ ] 新页 SVG gate exit0/errors0；导出 postflight passed-with-warnings（或 passed）；raw 非交付物。
 - [ ] 所有真实表为原生 `<a:tbl>`；先小样后批量；逐格 `errors=[]`；COM 行高=设计。
