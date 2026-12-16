@@ -72,7 +72,7 @@ v0.1.1 是一次**质量工具增强和适用范围收紧**的补丁版本。它
 
 - `tests/fixture_factory.py`：生成完全合成的 16:9 四页、4:3 一页、扫描页一页样例；
 - `tests/quality_tools_test.py`：不需要 PowerPoint，测试过程不调用外部网络服务；覆盖正常样例，以及删字、残留原生表占位、备注、非 2007 基线、页数不等、越界页码、损坏 PDF、缺少导出器等负例；
-- 新增 `.github/workflows/quality.yml`（尚未在本机推送触发）；
+- 新增 `.github/workflows/quality.yml`；发布提交 `41ea43e` 的 `quality` 工作流已在 GitHub Actions 运行成功（<https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/49825642045>）；
 - 新增 `skill/references/QUALITY_TOOLS.md`、`docs/evidence/quality_tools_v0_1_1.json`，更新 `README.md`、`skill/SKILL.md`、`docs/VALIDATION.md`、`CHANGELOG.md` 与插件页 locale。
 
 ### 3.4 手动实跑发现并修复的问题
@@ -98,7 +98,7 @@ v0.1.1 是一次**质量工具增强和适用范围收紧**的补丁版本。它
 - 没有调用 OCR，没有实现扫描件的自动可编辑重建；
 - 没有重跑真实 50 页工程的 PowerPoint 实渲染、COM 行高、旧页回归、`.ppt` 往返；这些仍引用 v0.1.0 的历史实机证据；
 - 没有证明本插件能处理复杂图表、复杂多栏、公式、动画等；
-- GitHub Actions 工作流已添加，但未推送触发；
+- GitHub Actions 工作流已在上传后实际运行；发布提交 `41ea43e` 的 `quality` 成功（见第 6 节）；
 - 已上传到 GitHub：`main` 含本版本改动，tag `v0.1.1` 和 GitHub Release 已创建；上传后若再补本文的发布结果记录，不改变已发布标签内容。
 
 ## 6. 上传结果（已执行）

@@ -37,7 +37,7 @@ python tests/quality_tools_test.py       → QUALITY TOOLS TEST PASS
 
 - 没有调用 OCR，也没有给扫描页自动生成可编辑文字；`v0.1.1` 的扫描处理只做“预检后明确失败/显式接受”。
 - `quality_gate.py` 是静态入口，没有替代或重跑真实 50 页工程的 PowerPoint 实渲染、COM 表行高、逐页目视、旧页回归和 `.ppt` 往返；这些仍引用 v0.1.0 的历史实机证据。
-- 新增的 `.github/workflows/quality.yml` 未在本机推送触发；其命令与本地同一套无 Office 测试一致。
+- 新增的 `.github/workflows/quality.yml` 已随上传在 GitHub Actions 实际运行：发布提交 `41ea43e` 的 `quality` 成功（<https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/49825642045>）；它运行与本地相同的无 Office 合成回归。
 
 ---
 
