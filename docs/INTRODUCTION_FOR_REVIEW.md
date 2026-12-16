@@ -1,6 +1,6 @@
 # 项目介绍 · 审阅稿 v2（v0.1.0）
 
-## PDF转ppt逆转器 v0.1.0
+## PDF转PPT逆转器 v0.1.0
 
 **一句话：** 给 DeepSeek Harness 的 PDF → 可编辑 PPTX skill 插件。它不做“每页拍一张图”的伪转换，而是把文字、表格和图片重新做成真正能改的 PowerPoint。
 
@@ -48,7 +48,7 @@
 **已发布 GitHub**
 
 - 仓库：<https://github.com/MisakiAkeno947/pdf-pptx-reverser>（公开）；
-- GitHub 仓库名只接受 ASCII，所以 URL 里的名字是 `pdf-pptx-reverser`，README 展示标题仍是「PDF转ppt逆转器 · v0.1.0」；
+- GitHub 仓库名只接受 ASCII，所以 URL 里的名字是 `pdf-pptx-reverser`，README 展示标题仍是「PDF转PPT逆转器 · v0.1.0」；
 - 版本 `v0.1.0`，tag `v0.1.0`，不加 release 附件；
 - 仓库描述：「给 DeepSeek Harness 的 PDF → 可编辑 PPTX 工作流 skill：原生文字、原生表格、独立图片，含 2007→365 兼容与往返验收。」
 - 备注：发布时浏览器实际登录账号是 `MisakiAkeno947`（新建页 Owner 只有它，不是先前页面看到的 `gci0189-svg`），仓库因此落在这个账号下。

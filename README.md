@@ -1,4 +1,4 @@
-# PDF转ppt逆转器 · v0.1.0
+# PDF转PPT逆转器 · v0.1.0
 
 > GitHub 仓库：<https://github.com/MisakiAkeno947/pdf-pptx-reverser>
 
@@ -47,7 +47,7 @@
 ## 安装（DSH）
 
 1. 打开 DSH 的 **Plugins** 页面，用 **Add plugin** 选择本项目目录（含 `package.json`、`cordis.patch.yml`）。也可以让 Agent 调 `plugin_manager install_bundle`，target 指向这个目录。
-2. 启用 **PDF转ppt逆转器**。它是 Host-only bundle：只注册一张 skill，不启动服务、不改主题或快捷键、不联网。
+2. 启用 **PDF转PPT逆转器**。它是 Host-only bundle：只注册一张 skill，不启动服务、不改主题或快捷键、不联网。
 3. 新会话里对 Agent 说：
 
 ```text

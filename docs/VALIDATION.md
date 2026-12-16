@@ -6,7 +6,7 @@
 
 - `plugin_manager install_bundle` → `stage: enable`, **`application: applied`**, `enabled: true`, `warnings: []`，安装版本 `0.1.0`。
 - 安装后 DSH 的 skill catalog 立即出现 `pdf-pptx-reverser`；`skill({name:'pdf-pptx-reverser'})` 返回完整正文与 `resourceBase = <repo>/skill`。
-- 在 DSH 的 **插件 → 已安装** 页面实际看到一行：标题 **PDF转ppt逆转器**、中文描述、自绘 icon、右侧启用开关为开。此项是浏览器 accessibility tree + 截图实际观察，不是仅读文件推测。
+- 在 DSH 的 **插件 → 已安装** 页面实际看到一行：标题 **PDF转PPT逆转器**、中文描述、自绘 icon、右侧启用开关为开。此项是浏览器 accessibility tree + 截图实际观察，不是仅读文件推测。
 - 英文 locale 元数据已提供 (`locale/en.json`) 但本会话中文界面没有切英文目视；浅色主题未切（本机当前为深色红黑主题）。暗色主题下标题/说明/icon 正常，未见 fallback 默认图。
 
 ## 2. 静态检查与合成测试

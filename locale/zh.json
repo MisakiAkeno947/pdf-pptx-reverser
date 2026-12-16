@@ -1,8 +1,8 @@
 {
   "meta": {
-    "title": "PDF转ppt逆转器",
+    "title": "PDF转PPT逆转器",
     "description": "把 PDF 演示稿逆向重建为真正可编辑的 PowerPoint：逐页分析并写路线，正文/标题原生可编辑，照片/证书/Logo 独立图片，真实二维数据表做原生 PowerPoint 表格，再用文本、逐格、PowerPoint 实际渲染与旧页回归验收。在插件页可查看本包说明；安装启用后，对 Agent 说「用 pdf-pptx-reverser 把这个 PDF 转成可编辑 PPTX」即可触发。"
   },
-  "name": "PDF转ppt逆转器",
+  "name": "PDF转PPT逆转器",
   "desc": "PDF → 可编辑 PPTX：逐页路线、原生文字/表格、独立图片、完整性验收。v0.1.0 初始版本。"
 }
