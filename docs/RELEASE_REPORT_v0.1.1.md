@@ -4,7 +4,7 @@
 **目标仓库：** <https://github.com/MisakiAkeno947/pdf-pptx-reverser>  
 **基线版本：** v0.1.0（公开 main 当前版本）  
 **目标版本：** v0.1.1  
-**当前状态：** 已审阅确认；按第 6 节方案提交、打 tag 并上传 GitHub
+**当前状态：** 已上传 GitHub；Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.1.1>
 
 ## 1. 一句话结论
 
@@ -99,17 +99,16 @@ v0.1.1 是一次**质量工具增强和适用范围收紧**的补丁版本。它
 - 没有重跑真实 50 页工程的 PowerPoint 实渲染、COM 行高、旧页回归、`.ppt` 往返；这些仍引用 v0.1.0 的历史实机证据；
 - 没有证明本插件能处理复杂图表、复杂多栏、公式、动画等；
 - GitHub Actions 工作流已添加，但未推送触发；
-- 远端上传结果以 GitHub `main` 与 tag `v0.1.1` 为准。
+- 已上传到 GitHub：`main` 含本版本改动，tag `v0.1.1` 和 GitHub Release 已创建；上传后若再补本文的发布结果记录，不改变已发布标签内容。
 
-## 6. 上传方案（已确认）
+## 6. 上传结果（已执行）
 
-1. 检查并提交本次工作区改动到 `main`；
-2. 建议 commit message：`release: v0.1.1 quality tools and simple-deck scope boundary`；
-3. 创建 Git tag：`v0.1.1`；
-4. 推送 `main` 和 tag 到 `origin`（<https://github.com/MisakiAkeno947/pdf-pptx-reverser.git>）；
-5. 用 `docs/GITHUB_RELEASE_v0.1.1.md` 的正文创建 GitHub Release，标题建议：
-   **`v0.1.1 — 质量工具增强与“仅简单转换”边界`**；
-6. 本轮不上传二进制附件；发布内容为仓库文档、skill 和测试代码。
+- 发布提交：`41ea43e06ed3ff4142b8cbb362632b99bb197b9e`（`release: v0.1.1 quality tools and simple-deck scope boundary`）；
+- Git tag：`v0.1.1`，指向上述提交；
+- GitHub Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.1.1>，名称《v0.1.1 — 质量工具增强与“仅简单转换”边界》，已发布（非 draft、非 prerelease）；
+- Release 正文使用 `docs/GITHUB_RELEASE_v0.1.1.md`，包含简单/复杂边界和分层最低需求；
+- 未上传二进制附件；发布内容为仓库文档、skill、测试和 CI 配置；
+- 已推送 `main` 与 tag 到 <https://github.com/MisakiAkeno947/pdf-pptx-reverser.git>。
 
 ## 7. 已确认的发布决定（2026-12-16）
 
