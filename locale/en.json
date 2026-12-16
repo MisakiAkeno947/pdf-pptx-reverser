@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "title": "PDF to editable PPTX reverser",
+    "description": "Reconstruct a PDF slide deck as a genuinely editable PowerPoint: route every PDF page before authoring, keep body text native, keep photos/certificates/logos as separate pictures, turn real 2-D data tables into native PowerPoint tables, then verify with text audits, cell-by-cell checks, actual PowerPoint rendering and old-page regression. Once enabled, ask the agent to use pdf-pptx-reverser on your PDF. Initial v0.1.0 release."
+  },
+  "name": "PDF to editable PPTX reverser",
+  "desc": "PDF → editable PPTX: page routes, native text and tables, separate images, integrity checks. Initial v0.1.0."
+}

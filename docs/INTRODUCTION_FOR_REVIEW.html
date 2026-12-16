@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF转ppt逆转器 · 介绍审阅稿 v2 · v0.1.0</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f8fc; --card:#ffffff; --ink:#172033; --muted:#5d6b82; --line:#dbe3ef; --accent:#2563eb; --warm:#b3470c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1520; --card:#161f2d; --ink:#e7edf8; --muted:#9cacc3; --line:#2c3b52; --accent:#7aa7ff; --warm:#ffb27a; } }
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Microsoft YaHei','PingFang SC',system-ui,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:42px 28px 80px} .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);font-size:13px}
+  h1{font-size:36px;line-height:1.3;margin:14px 0 8px} h2{font-size:22px;margin:30px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+  p{margin:10px 0} li{margin:8px 0} ul{margin:8px 0;padding-left:24px} code{background:rgba(127,127,127,.14);border-radius:5px;padding:2px 6px;font-family:Consolas,'SFMono-Regular',monospace;font-size:.93em;word-break:break-word}
+  pre{background:rgba(127,127,127,.13);padding:14px 16px;border-radius:10px;overflow:auto} pre code{background:none;padding:0} strong{font-weight:700}
+  footer{margin-top:30px;color:var(--muted);font-size:13px} a{color:var(--accent)}
+</style></head><body><main>
+<div class="tag">已发布 v0.1.0 · 2026-12-16 · GitHub 公开仓库</div>
+<h1>项目介绍 · 审阅稿 v2（v0.1.0）</h1>
+<h2>PDF转ppt逆转器 v0.1.0</h2>
+<p><strong>一句话：</strong> 给 DeepSeek Harness 的 PDF → 可编辑 PPTX skill 插件。它不做“每页拍一张图”的伪转换，而是把文字、表格和图片重新做成真正能改的 PowerPoint。</p>
+<h2><strong>它做什么</strong></h2>
+<ul>
+<li>先逐页看清 PDF 再动手，先写路线（图文 / 关系形状 / 可视图 / 真实数据表）再制作；</li>
+<li>标题、正文、列表、图注、页眉、页脚、页码全部原生可编辑；照片、证书、Logo 各自独立；</li>
+<li>真实二维数据表先做单页原生表格小样，逐格核验并通过 PowerPoint 实际渲染与行高实测后才批量；</li>
+<li>自带验收脚本：SVG 质量门、文本召回、原生表逐格验证、PowerPoint 实际渲染、旧页回归、SHA-256 清单 / ZIP 校验；</li>
+<li>兼容性做到可复验：OOXML 2007 基线、Office 16 实机、<code>.pptx → .ppt → 重开 → .pptx</code> 往返都跑过。</li>
+</ul>
+<h2><strong>兼容性这块，说直白一点</strong></h2>
+<p>这次把“PowerPoint 2007 到 Office 365 都能用”落成了三层证据，而不是口头保证。</p>
+<p>1. <strong>OOXML 2007 静态基线</strong>：交付 <code>.pptx</code> 只用 ECMA-376 1st edition 已有的命名空间和常见元素；<code>compat_audit.py</code> 检查是否混入 <code>p14</code>/<code>a14</code>/<code>p15</code> 等新扩展。实测 50 页原稿有 2 个 p14 元数据元素，用 <code>--fix</code> 精确清理后 <code>baseline_2007_clean=true</code>，清理前后 50 页渲染 PNG 哈希 50/50 相同。</p>
+<p>2. <strong>Office 16 实机</strong>：PowerPoint 16.0（build 4266）实际打开、逐页导出 1280×720、COM 量行高、逐页目视。</p>
+<p>3. <strong><code>.ppt</code> 往返</strong>：PowerPoint SaveAs 成 PowerPoint 97–2003 <code>.ppt</code>，重新打开后统计，再另存回 <code>.pptx</code>。结果：50 页、10 张表、312 个顶层 shape 不变，15,862 个字符逐页精确相同，对象审计 1043 个递归对象一致，notes=0；旧 <code>.ppt</code> 与 <code>.pptx</code> 的渲染平均 MAE 0.748/255，差值 &gt;20 的像素占 0.95%，看了最大差异页，只是重存的抗锯齿差。</p>
+<p>当然，大实话也得说：本机没有装 PowerPoint 2007/2010/2013/2016 每一代实机。能做到的最高本地级别是 L0+L1+L2，不冒充逐代历史实机；没有做的部分已写在 <code>docs/VALIDATION.md</code>。</p>
+<h2><strong>这次修复/补上的东西</strong></h2>
+<ul>
+<li>版本号统一为 <strong>v0.1.0</strong>；</li>
+<li>新增 <code>compat_audit.py</code>、<code>save_legacy_ppt.ps1</code>、<code>roundtrip_check.py</code>、<code>image_diff.py</code>，并把这套兼容性验收写进 SKILL、WORKFLOW、PITFALLS；</li>
+<li>实测抓到了 50 页原稿里 <code>ppt/presProps.xml</code> 的 p14 扩展，<code>--fix</code> 清理后基线通过、渲染不变；</li>
+<li><code>.ppt</code> 往返后逐页文本/表数/尺寸/对象审计都通过；roundtrip 渲染差异仅抗锯齿级；</li>
+<li>README、介绍稿按“约 70% 书面 + 30% 口语”的语气重写；</li>
+<li>再次跑过 <code>selfcheck</code> 和合成 <code>smoke_test</code>（都 PASS）。</li>
+</ul>
+<h2><strong>怎么用</strong></h2>
+<p>在 DSH 的 Plugins 页面用 <strong>Add plugin</strong> 选这个项目目录；启用后对 Agent 说：</p>
+<pre><code>
+用 pdf-pptx-reverser 把 D:/path/to/你的.pdf 转成可编辑 PPTX，先逐页分析并列出路线。
+</code></pre>
+<h2><strong>现在的状态</strong></h2>
+<ul>
+<li>版本 <strong>0.1.0</strong>，DSH <code>^0.3.0-rc.2</code>，MIT 许可；</li>
+<li>已在本机 DSH 安装并启用，Plugins → 已安装列表能看到中文标题和自绘 icon，<code>skill('pdf-pptx-reverser')</code> 可加载；</li>
+<li>限制仍在：它不是一键转换器，具体页面仍由 Agent 按工作流重建；最高等级实机验收需要 Windows + Microsoft PowerPoint。</li>
+</ul>
+<h2><strong>已发布 GitHub</strong></h2>
+<ul>
+<li>仓库：<a href="https://github.com/MisakiAkeno947/pdf-pptx-reverser">https://github.com/MisakiAkeno947/pdf-pptx-reverser</a>（公开）；GitHub 仓库名只接受 ASCII，所以 URL 名是 <code>pdf-pptx-reverser</code>；README 标题仍是「PDF转ppt逆转器 · v0.1.0」；</li>
+<li>初始版本 <code>v0.1.0</code>，不加 release 附件；</li>
+<li>仓库描述拟用：「给 DeepSeek Harness 的 PDF → 可编辑 PPTX 工作流 skill：原生文字、原生表格、独立图片，含 2007→365 兼容与往返验收。」</li>
+</ul>
+<p>—— 请审阅文字与上传计划。有修改意见直接告诉我；确认后我再上传。</p>
+<footer>本页是本地审阅稿，不是已发布页面。完整 README：<a href="../README.md">README.md</a> · 验证记录：<a href="VALIDATION.md">docs/VALIDATION.md</a></footer>
+</main></body></html>

@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-16",
+  "os": "Windows",
+  "dsh_version": "0.3.0-rc.2",
+  "plugin_package": "dsh-skill-pdf-pptx-reverser",
+  "plugin_version": "0.1.0",
+  "skill_name": "pdf-pptx-reverser",
+  "install": {
+    "application": "applied",
+    "enabled": true,
+    "warnings": [],
+    "bundle": "dsh-skill-pdf-pptx-reverser"
+  },
+  "load": {
+    "via_skill_tool": true,
+    "resource_base": "<repo>/skill",
+    "description_entry": true,
+    "installed_list_row": true
+  },
+  "selfcheck": "PASS",
+  "smoke_test": "PASS",
+  "real_50_page_regression": {
+    "final_bytes": 17844078,
+    "final_sha256": "092A4CD3E74815249E7CFE6F3673D58885D29AE6250ABE6CA4DC116154663556",
+    "slides": 50,
+    "totals": {
+      "total": 1043,
+      "textboxes": 509,
+      "pictures": 228,
+      "other_shapes": 169,
+      "groups": 127,
+      "tables": 10
+    },
+    "table_cells_verified": 530,
+    "table_errors": [],
+    "text_audit_41_50": {
+      "pages": 10,
+      "missing": 0,
+      "extra": 0
+    },
+    "zip_old_entries": 225,
+    "zip_identical_old_parts": 220,
+    "zip_changed_old_parts": 5,
+    "zip_added_parts": 45,
+    "old_renders_same": 40,
+    "old_slides_changed": [],
+    "height_checks_all_ok": true,
+    "manifest_files_checked": 780,
+    "manifest_bad": 0,
+    "zip_testzip": null,
+    "zip_entries": 781,
+    "p47_generic_verify": {
+      "rows": 9,
+      "columns": 6,
+      "merges": 0,
+      "cells_text_verified": 54,
+      "errors": []
+    },
+    "p47_generic_powerpoint_render_sha256": "D359974217CA3A30BC72CC5F14E9BC5525AA1077C099C2DB0E643AF250CF3FBD",
+    "p47_generic_render_same_as_original": true,
+    "p47_com_heights_pt": [
+      33.79,
+      27.33,
+      88.88,
+      27.33,
+      46.02,
+      57.77,
+      41.49,
+      40.94,
+      55.61
+    ]
+  },
+  "evidence_note": "Counts/hashes only; the source company deck and raw local logs are intentionally not in this public repo.",
+  "compatibility": {
+    "local_powerpoint": "16.0 build 4266 (Windows)",
+    "levels": "L0 OOXML 2007 baseline + L1 Office 16 actual + L2 .ppt roundtrip",
+    "l0_original_non_baseline": {
+      "count": 2,
+      "uri": "http://schemas.microsoft.com/office/powerpoint/2010/main",
+      "files": [
+        "ppt/presProps.xml"
+      ],
+      "baseline_2007_clean": false
+    },
+    "l0_after_fix": {
+      "baseline_2007_clean": true,
+      "slides": 50,
+      "tables": 10,
+      "text_runs": 1223,
+      "removed_extLst": 1,
+      "clean_render_hash_same_50_of_50": true
+    },
+    "l2_legacy_roundtrip": {
+      "status": "ok",
+      "source_slides": 50,
+      "ppt_slides": 50,
+      "roundtrip_slides": 50,
+      "ppt_tables": 10,
+      "roundtrip_tables": 10,
+      "ppt_shapes": 312,
+      "roundtrip_shapes": 312,
+      "roundtrip_check_ok": true,
+      "text_chars": 15862,
+      "text_exact_equal": true,
+      "slide_size": [
+        12192000,
+        6858000
+      ],
+      "audit_objects_equal": true,
+      "notes": 0,
+      "placeholders": 0,
+      "render_mean_mae_0_255": 0.748,
+      "render_pct_pixels_gt20": 0.95,
+      "worst_page": {
+        "page": 20,
+        "mae": 5.854,
+        "pct_gt20": 5.21
+      },
+      "visual_review": "仅重存抗锯齿差异，无错位/缺字/表格或图片变化"
+    },
+    "not_verified": "PowerPoint 2007/2010/2013/2016 每代历史实机（本机仅 Office 16）"
+  }
+}
