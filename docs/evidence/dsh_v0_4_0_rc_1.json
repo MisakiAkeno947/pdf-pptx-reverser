@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2026-12-28",
+  "runtime": {
+    "dshVersion": "0.4.0-rc.1",
+    "profile": "desktop",
+    "os": "Windows 11",
+    "python": "3.12.10"
+  },
+  "plugin": {
+    "name": "dsh-skill-pdf-pptx-reverser",
+    "versionBefore": "0.1.1",
+    "versionAfter": "0.2.0",
+    "enginesDshBefore": "^0.3.0-rc.2",
+    "enginesDshAfter": "^0.4.0-rc.1",
+    "source": "link:D:\\gongzuoqu2\\projects\\pdf-pptx-reverser"
+  },
+  "registryContract": {
+    "package": "@deepseek-ai/dsh-skill",
+    "version": "0.4.0-rc.1",
+    "method": "ctx.skills.register",
+    "checkedFields": [
+      "name",
+      "description",
+      "whenToUse",
+      "source",
+      "provider",
+      "path",
+      "resourceBase",
+      "content",
+      "invocation"
+    ],
+    "registrationImplementationChanged": false
+  },
+  "liveLoad": {
+    "setBundle": {
+      "target": "dsh-skill-pdf-pptx-reverser",
+      "stage": "enable",
+      "enabled": true,
+      "changed": false,
+      "application": "applied",
+      "warnings": []
+    },
+    "pluginRow": {
+      "entryId": "include:pdf-pptx-reverser",
+      "moduleName": "dsh-skill-pdf-pptx-reverser",
+      "enabled": true,
+      "fiberPhase": "active"
+    },
+    "bundleVersion": "0.2.0",
+    "skillCatalogContainsPlugin": true,
+    "skillLoaded": true,
+    "provider": "pdf-pptx-reverser",
+    "resourceBase": "D:/gongzuoqu2/projects/pdf-pptx-reverser/skill",
+    "contentFirstLine": "# PDF → 可编辑 PPTX 逆转器（v0.2.0）"
+  },
+  "automatedChecks": {
+    "selfcheck": "PASS",
+    "smokeTest": "PASS",
+    "qualityToolsTest": "PASS",
+    "pluginContractTest": "3/3 PASS",
+    "qualityGateDoctor": "OK"
+  },
+  "notRerunInThisUpdate": [
+    "PowerPoint real rendering",
+    "PowerPoint COM table row height",
+    "old-page regression",
+    ".ppt round trip"
+  ]
+}

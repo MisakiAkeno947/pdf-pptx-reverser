@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PDF to editable PPTX reverser",
-    "description": "Reconstruct a simple, text-layer PDF slide deck as editable PowerPoint: native body text, separate pictures, simple native tables, plus text/render/old-page checks. Intended only for simple decks with a few text blocks, simple shapes and simple tables. Not for scanned/image-only PDFs, complex diagrams or charts, dense formulas, complex multi-column layouts, complex tables, or large-scale pixel-perfect production. v0.1.1 adds an environment doctor, scanned-page preflight and a unified static audit entry point. Once enabled, ask the agent to use pdf-pptx-reverser on a simple PDF."
+    "description": "Reconstruct a simple, text-layer PDF slide deck as editable PowerPoint: native body text, separate pictures, simple native tables, plus text/render/old-page checks. Intended only for simple decks with a few text blocks, simple shapes and simple tables. Not for scanned/image-only PDFs, complex diagrams or charts, dense formulas, complex multi-column layouts, complex tables, or large-scale pixel-perfect production. Compatible with DSH 0.4.0-rc.1 and includes an environment doctor, scanned-page preflight and a unified static audit entry point. Once enabled, ask the agent to use pdf-pptx-reverser on a simple PDF."
   },
   "name": "PDF to editable PPTX reverser",
-  "desc": "For simple PDF slide decks only → editable PPTX; not for complex decks. v0.1.1 adds doctor / preflight / audit quality tools."
+  "desc": "For simple PDF slide decks only → editable PPTX; not for complex decks. Compatible with DSH 0.4.0-rc.1; includes doctor / preflight / audit quality tools."
 }

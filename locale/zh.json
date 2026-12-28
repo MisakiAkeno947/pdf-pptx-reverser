@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "PDF转PPT逆转器",
-    "description": "把简单的、带文本层的 PDF 演示稿逆向重建为可编辑 PowerPoint：正文/标题原生可编辑，照片/Logo 独立图片，简单表格做原生 PowerPoint 表格，并用文本、渲染与旧页回归验收。仅适用于少量文字、简单形状和简单表格的稿件；扫描件、复杂图表/流程图、密集公式、复杂多栏版式、复杂表格或大规模高保真生产不适用。v0.1.1 新增环境体检、扫描页预检与统一静态验收入口。安装启用后，对 Agent 说「用 pdf-pptx-reverser 把这个简单 PDF 转成可编辑 PPTX」即可触发。"
+    "description": "把简单的、带文本层的 PDF 演示稿逆向重建为可编辑 PowerPoint：正文/标题原生可编辑，照片/Logo 独立图片，简单表格做原生 PowerPoint 表格，并用文本、渲染与旧页回归验收。仅适用于少量文字、简单形状和简单表格的稿件；扫描件、复杂图表/流程图、密集公式、复杂多栏版式、复杂表格或大规模高保真生产不适用。已适配 DSH 0.4.0-rc.1，提供环境体检、扫描页预检与统一静态验收入口。安装启用后，对 Agent 说「用 pdf-pptx-reverser 把这个简单 PDF 转成可编辑 PPTX」即可触发。"
   },
   "name": "PDF转PPT逆转器",
-  "desc": "仅适用于简单 PDF 演示稿 → 可编辑 PPTX；复杂稿不适用。v0.1.1 新增 doctor / preflight / audit 质量工具。"
+  "desc": "仅适用于简单 PDF 演示稿 → 可编辑 PPTX；复杂稿不适用。兼容 DSH 0.4.0-rc.1；含 doctor / preflight / audit 质量工具。"
 }

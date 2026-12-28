@@ -4,7 +4,7 @@ description: 仅用于“简单”PDF 演示稿的辅助重建为可编辑 PPTX�
 whenToUse: 用户要求把简单的、带文本层的 PDF 演示稿转为可编辑 PPTX，或对既有输出做质量验收时使用。若输入是扫描件、复杂图表/公式/多栏版面、复杂表格或要求严格像素级/大规模交付，不要使用本技能，先明确告知不适用。
 ---
 
-# PDF → 可编辑 PPTX 逆转器（v0.1.1）
+# PDF → 可编辑 PPTX 逆转器（v0.2.0）
 
 > 适用：把**简单的 PDF 演示稿**（有文本层、少量普通文字/简单形状/独立图片/简单表格）逆向重建成真正可编辑的 PowerPoint；也用于续做、修复、验收已有转换项目。
 > `SKILL_DIR` 是本技能资源的绝对目录（加载结果 `<skill_resources>` 会给出）。下面命令中的 `$SKILL_DIR` 都替换成该目录。
@@ -15,7 +15,7 @@ whenToUse: 用户要求把简单的、带文本层的 PDF 演示稿转为可编�
 
 - **可以尝试的简单稿：**带完整文本层；建议先做 1–5 页小样；页面主要是标题、段落/列表、少量简单形状、独立照片/Logo；如果有表格，只是少量结构清晰的表；用户接受 Agent 辅助 + 人工复核，并愿意在 PowerPoint 中打开验收。
 - **复杂稿不要接：**扫描/图片型 PDF（无文本层）；有大量复杂关系图、流程图、数据图/Excel 图表、3D/艺术字/密集公式；多栏杂志式排版；大量旋转、裁切、嵌套组合、浮动装饰；复杂合并/超大表格；动画、音视频；要求严格像素级还原、批量无人值守或高一致交付的稿件。
-- **随时可以停止：**即使 preflight 通过，如果读稿后发现某一页复杂度明显超出上述“简单稿”，应停止这一页/整个任务，向用户说明“本 v0.1.1 仅面向简单转换，复杂稿不适用”，建议改由人工或更专业的工具处理，**不要硬做、不要静默用整页图片替代**。
+- **随时可以停止：**即使 preflight 通过，如果读稿后发现某一页复杂度明显超出上述“简单稿”，应停止这一页/整个任务，向用户说明“本技能仅面向简单转换，复杂稿不适用”，建议改由人工或更专业的工具处理，**不要硬做、不要静默用整页图片替代**。
 
 ## 硬规则（不得妥协）
 
@@ -29,7 +29,7 @@ whenToUse: 用户要求把简单的、带文本层的 PDF 演示稿转为可编�
 
 ## 推荐工具链
 
-- **最低需求按用途分层：**基础使用与静态质检（`doctor` / `preflight` / `audit`）需要 DSH、Python 3.12 和锁定的 `requirements.txt`，**不需要** PowerPoint 或 `ppt-master-comfyui`；完整转换导出另需 `ppt-master-comfyui`（本版验证到 6.10.0）；高保真验收另需 Windows + Microsoft PowerPoint 桌面版 COM（本版实测 PowerPoint 16，16.0 build 4266）。
+- **最低需求按用途分层：**基础使用与静态质检（`doctor` / `preflight` / `audit`）需要 DSH `^0.4.0-rc.1`、Python 3.12 和锁定的 `requirements.txt`，**不需要** PowerPoint 或 `ppt-master-comfyui`；完整转换导出另需 `ppt-master-comfyui`（本版验证到 6.10.0）；高保真验收另需 Windows + Microsoft PowerPoint 桌面版 COM（本版实测 PowerPoint 16，16.0 build 4266）。
 - 完整转换时按 `ppt-master-comfyui` 的 Quick / Generate PPTX 路线用 SVG→DrawingML 导出；只用它已通过 gate 的 SVG 转 PPTX 工具。它提供 `svg_quality_checker.py`、`svg_to_pptx.py` 等。
 - 本技能自带独立验收/取证脚本（见文末速查），不依赖 `ppt-master-comfyui`。
 - Python 依赖：`pymupdf`、`Pillow`、`python-pptx`、`lxml`、`numpy`（见 `requirements.txt`）。在 DSH 里先用 `load_workspace_dependencies` 取 Python；若该解释器缺 `pymupdf` 等，征得用户同意后安装，或用用户已可用的 Python。

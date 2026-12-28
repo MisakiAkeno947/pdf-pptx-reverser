@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-28
+
+- **适配 DSH 0.4.0-rc.1。** `engines.dsh` 从 `^0.3.0-rc.2` 更新为 `^0.4.0-rc.1`；旧范围不接受 DSH 0.4，导致 bundle 虽已保存为启用，插件行却无法加载。本版不再声明支持 DSH 0.3.x。
+- 对照当前 DSH 的 `upgrade-guide` 索引与 `@deepseek-ai/dsh-skill` 0.4.0-rc.1 源码核对了 `ctx.skills.register(...)`：`name`、`description`、`whenToUse`、`source`、`provider`、`path`、`resourceBase`、`content`、`invocation` 字段均仍被接受。插件注册实现无需改写。
+- 按当前插件清单规范补充 `./package.json` 导出，继续保留 `./locale/*.json` 与 `./icon`。
+- 新增 `tests/plugin_contract_test.mjs`：在不依赖 DSH 进程的 Node 测试里验证 Host 插件导出、skill 注册字段、资源文件存在与清单基线；`.github/workflows/quality.yml` 增加 Node 24 和该测试步骤。
+- 在运行中的 DSH 0.4.0-rc.1 实跑验证：`set_bundle` 返回 `application: applied`、`warnings: []`；插件行 `include:pdf-pptx-reverser` 为 `enabled: true` / `fiberPhase: active`；当前会话技能目录出现该 skill，加载正文标题为 v0.2.0。
+- 转换流程、适用范围、Python 依赖与既有质量工具行为不变；`selfcheck.py`、`smoke_test.py`、`quality_tools_test.py` 与 `quality_gate.py doctor` 继续通过。
+- 更新 README、SKILL 标题与最低需求、插件页中英文说明、验证记录及 v0.2.0 发布审阅资料。真实 PowerPoint 渲染、COM 行高、旧页回归与 `.ppt` 往返沿用 v0.1.x 的历史实机证据，本次未重跑也不扩大声明。
+
 ## 0.1.1 — 2026-12-16
 
 - **明确适用范围：本插件仅适用于简单 PDF 演示稿的辅助转换，复杂演示稿不适用。** 遇到扫描件、复杂图表、密集公式、复杂版式或需要高质量大规模交付的稿件，请停止并改用专业工具或人工制作。

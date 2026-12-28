@@ -1,5 +1,47 @@
 # Validation record
 
+## v0.2.0 DSH 0.4.0-rc.1 兼容性验证（2026-12-28）
+
+本次只验证 DSH 宿主兼容性与既有工具链回归；**转换流程和“仅简单 PDF 演示稿”的适用边界未改变**，也不把历史 PowerPoint 实机结论说成本次重跑。
+
+环境：Windows 11 / DSH `0.4.0-rc.1`（desktop profile）/ Python 3.12.10 / 精确锁定依赖（PyMuPDF 2.2、Pillow 13.0.0、python-pptx 1.0.2、lxml 6.2.1、numpy 2.5.5）。
+
+### 1. 兼容定位
+
+- 适配前包清单为 `engines.dsh: ^0.3.0-rc.2`；当前运行版本 `0.4.0-rc.1` 不在该范围内。
+- 适配前 `list_bundles` 里 bundle 虽 `enabled: true`，但 `rows: []`；`list_plugins` 中找不到对应插件行，会话技能目录也没有它。
+- 已核对当前安装包的 `docs/upgrade-guide/README.md` 从 `v0.3.0-rc.2` 到 `v0.4.0-alpha.3` 的相邻版本条目，并直接查看 `@deepseek-ai/dsh-skill` `0.4.0-rc.1` 的 `src/index.ts`：`ctx.skills.register(...)` 仍接受注册所用的字段，未发现需要改写插件实现或配置的破坏性变更。
+
+### 2. DSH 实跑加载
+
+| 检查 | 结果 |
+|---|---|
+| `plugin_manager set_bundle`（`dsh-skill-pdf-pptx-reverser`, `enabled: true`） | `stage: enable`、`application: applied`、`warnings: []` |
+| `plugin_manager list_bundles` | 版本 `0.2.0`，`enabled: true`，`rows` 含 `pdf-pptx-reverser` → `dsh-skill-pdf-pptx-reverser` → `include:pdf-pptx-reverser` |
+| `plugin_manager list_plugins` | `include:pdf-pptx-reverser`：`enabled: true`、`fiberPhase: active` |
+| 当前会话技能目录 | 重新发布后包含 `pdf-pptx-reverser` |
+| 加载 skill | 成功；provider `pdf-pptx-reverser`，资源目录 `D:/gongzuoqu2/projects/pdf-pptx-reverser/skill`，正文首行 `# PDF → 可编辑 PPTX 逆转器（v0.2.0）` |
+
+### 3. 自动化回归与体检
+
+```text
+python skill/scripts/selfcheck.py             → SELFCHECK PASS
+python tests/smoke_test.py                    → SMOKE TEST PASS
+python tests/quality_tools_test.py            → QUALITY TOOLS TEST PASS
+node --test tests/plugin_contract_test.mjs    → 3 tests, 3 pass, 0 fail
+python skill/scripts/quality_gate.py doctor   → OK
+```
+
+新增的 `tests/plugin_contract_test.mjs` 覆盖 Cordis Host 导出、`ctx.skills.register(...)` 注册字段与资源文件存在性、`package.json` 的 DSH 基线与 `./package.json` 导出。`quality_tools_test.py` 继续覆盖正常合成样例及删字、占位、备注、非 2007 基线、扫描预检、缺导出器等负例。
+
+### 4. 本次未重跑 / 不宣称
+
+- 未重跑真实 50 页工程的 PowerPoint 实渲染、COM 行高、逐页目视、旧页回归与 `.ppt` 往返；这些仍属于 v0.1.x 的历史实机证据。
+- 只在 Windows 11 + DSH `0.4.0-rc.1` 实跑；`^0.4.0-rc.1` 按 SemVer 接受同一 0.4 系列，未逐个测试其他 0.4 版本，也不声明 v0.2.0 支持 DSH 0.3.x。
+- 结构化摘要在 `docs/evidence/dsh_v0_4_0_rc_1.json`。
+
+---
+
 ## v0.1.1 质量工具增强（2026-12-16）
 
 本验证只覆盖简单 PDF 演示稿与质量工具自身；**不表示复杂稿可交付，复杂稿不适用**。历史 50 页工程只作为 v0.1.0 技术回归记录保留。

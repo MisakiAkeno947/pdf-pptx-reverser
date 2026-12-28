@@ -1,6 +1,6 @@
 # 项目介绍 · 审阅稿 v2（v0.1.0）
 
-> 历史快照：本文记录 **v0.1.0** 的交付。v0.1.1 的质量工具增强与适用边界见 `README.md` 和 `skill/references/QUALITY_TOOLS.md`。
+> 历史快照：本文记录 **v0.1.0** 的交付。v0.2.0 的 DSH 0.4.0-rc.1 适配见 `docs/INTRODUCTION_FOR_REVIEW_v0.2.0.md`；质量工具与适用边界见 `README.md` 和 `skill/references/QUALITY_TOOLS.md`。
 
 ## PDF转PPT逆转器 v0.1.0
 
