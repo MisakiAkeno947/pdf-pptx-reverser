@@ -1,0 +1,5 @@
+﻿# Optional, explicit-only OCR branch (never needed for default preflight/audit/PPTX/DOCX).
+# Verified on Windows 11 / Python 3.12.10 with bundled PP-OCRv6 tiny ONNX models.
+# Install with: python -m pip install -r requirements-ocr.txt
+rapidocr==3.10.1
+onnxruntime==1.32.0

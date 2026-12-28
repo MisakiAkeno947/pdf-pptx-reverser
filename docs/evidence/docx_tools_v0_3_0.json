@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-28",
+  "version": "0.3.0",
+  "status": "local_review_not_published",
+  "plugin_identity": {
+    "name": "PDF逆转器",
+    "skill_name": "pdf-reverser",
+    "package_name": "dsh-skill-pdf-reverser",
+    "github_repo_url": "https://github.com/MisakiAkeno947/pdf-pptx-reverser"
+  },
+  "route_added": "PDF -> editable DOCX (Word), simple text-layer documents only",
+  "scope_guardrails": [
+    "No OCR; scanned/image-only pages cause conversion exit 2",
+    "Merged/complex tables are not faked as native tables; warning + body text retained",
+    "Default max 30 pages; existing output is not overwritten",
+    "Flow-based document conversion does not promise pixel-perfect layout or page fidelity"
+  ],
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.10",
+    "dsh": "0.4.0-rc.1",
+    "pinned_python_docx": "1.2.0"
+  },
+  "synthetic_conversion": {
+    "input_pdf_pages": 2,
+    "tables_native": 1,
+    "table_shape": "4x3",
+    "pictures": 1,
+    "page_breaks": 1,
+    "text_audit": {"missing_total": 0, "extra_total": 0},
+    "quality_gate_status": "PASS"
+  },
+  "negative_cases": {
+    "deleted_docx_text": "docx_text_mismatch (exit 1)",
+    "scan_only_pdf": "exit 2 with explicit no-text-layer message; no DOCX produced",
+    "existing_output": "exit 2; original file bytes unchanged",
+    "corrupt_pdf": "exit 2 with clear message",
+    "over_max_pages": "exit 2"
+  },
+  "visual_review": "DOCX rendered via LibreOffice into 2-page PDF; content/table/image appeared correct. This is not a Microsoft Word real-machine acceptance.",
+  "tests": [
+    "python skill/scripts/selfcheck.py -> SELFCHECK PASS",
+    "python tests/smoke_test.py -> SMOKE TEST PASS",
+    "python tests/quality_tools_test.py -> QUALITY TOOLS TEST PASS",
+    "python tests/docx_tools_test.py -> DOCX TOOLS TEST PASS",
+    "node --test tests/plugin_contract_test.mjs -> 3 pass",
+    "python skill/scripts/quality_gate.py doctor -> OK"
+  ],
+  "not_done": [
+    "No Microsoft Word real-machine render/acceptance",
+    "No new PowerPoint real render / COM / .ppt roundtrip rerun",
+    "No OCR or complex-merged-table reconstruction",
+    "No GitHub push/tag/release yet; local review only",
+    "Local DSH profile still uses old plugin link until user approves migration"
+  ]
+}

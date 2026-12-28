@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 — 2026-12-28
+
+- **新增显式可选的本地 OCR 草稿分支**：`quality_gate.py preflight --ocr`、`pdf_to_docx.py --ocr-draft`、`quality_gate.py audit --docx --ocr`；使用 RapidOCR 3.10.1 + 随包 **PP-OCRv6 tiny**（det 1.83 MB + rec 4.49 MB，约 6.3 MB，不加载分类模型）。
+- **默认路径完全不变**：不加 `--ocr` / `--ocr-draft` 时，扫描页仍按原样 preflight exit 1（`no_text_layer`）、DOCX 转换 exit 2 拒绝；不安装 OCR 依赖也能正常使用原有 PPTX/DOCX 路线。
+- 新增 `skill/scripts/ocr_tiny.py`（本地 OCR 草稿，输出逐行文字/置信度/框/来源标记 `ocr:rapidocr_tiny`）及 `skill/models/rapidocr_tiny/` 模型文件与 SHA-256 清单；新增可选依赖 `requirements-ocr.txt`（`rapidocr==3.10.1`、`onnxruntime==1.32.0`）。
+- OCR 草稿只输出可编辑文字段落，**不伪造原生 Word 表格**、不重复嵌入整页扫描图、不保证原版式/阅读顺序/识别零错误；`audit --docx --ocr` 明确标注“只证明转录一致，不证明 OCR 识别无错”。`audit --pptx --ocr` 暂不支持并明确报错。
+- 新增 `tests/ocr_tools_test.py`（可选 OCR 未安装自动 SKIP；默认拒绝；`--ocr` 证据；DOCX 来源标记；中文扫描草稿；PPTX OCR 守卫）；CI 安装可选 OCR 依赖并跑该测试。`doctor` 增加可选的 RapidOCR/模型/tiny 检查，缺 OCR 依赖只警告不影响基础自检。
+- 更新 README、SKILL、`references/PDF_TO_DOCX.md`、验证记录，新增 v0.3.0 审阅报告/介绍/Release 文案。仍为本地审阅稿，未上传 GitHub；未做新的 Word/PowerPoint 实机渲染验收。
+- **插件改名：PDF转PPT逆转器 → PDF逆转器**。DSH 插件标识改为 `pdf-reverser`，包名为 `dsh-skill-pdf-reverser`；原有 PDF→PPTX 路线保留，GitHub 仓库地址不变。
+- **新增 PDF→Word（DOCX）路线**：`skill/scripts/pdf_to_docx.py` 面向有文本层的简单文档，生成原生 Word 段落、简单网格原生表与独立内嵌图片；不保证像素级版式/分页一致。
+- 新增 `audit_docx.py`（DOCX 结构审计）与 `audit_docx_text.py`（逐页文字覆盖审计）；`quality_gate.py audit --docx` 接入统一静态检查，输出 `quality_report` / `preflight` / `docx_audit` / `docx_text_audit`。
+- 新增 `python-docx==1.2.0` 锁定依赖；`doctor`、`selfcheck` 与 CI 同步覆盖 DOCX。
+- 扫描件/纯图片页在 Word 转换中明确 exit 2 拒绝，不做 OCR；合并或复杂表格不伪装原生表，给出警告并保留正文文字；默认最多 30 页，默认拒绝覆盖已有文件。
+- 新增 `tests/docx_tools_test.py`（合成 2 页 PDF 转换、表格/图片/文字验证、统一审计、删字负例、扫描拒绝、页码/页数保护、覆盖保护、损坏 PDF）。
+- 更新 README、SKILL、插件页 locale、LICENSE 署名；新增 `skill/references/PDF_TO_DOCX.md`、v0.3.0 审阅报告/介绍/Release 文案。
+- 仅本地改动与审阅稿；未上传 GitHub，未做新的 PowerPoint/Word 实机验收。PPTX 历史 50 页证据与旧发布记录保持原样。
+
 ## 0.2.0 — 2026-12-28
 
 - **适配 DSH 0.4.0-rc.1。** `engines.dsh` 从 `^0.3.0-rc.2` 更新为 `^0.4.0-rc.1`；旧范围不接受 DSH 0.4，导致 bundle 虽已保存为启用，插件行却无法加载。本版不再声明支持 DSH 0.3.x。

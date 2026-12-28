@@ -1,5 +1,82 @@
 # Validation record
 
+## v0.3.0 可选本地 OCR 草稿验证（2026-12-28，合并版）
+
+本版按用户选定方案加入 **RapidOCR 3.10.1 + PP-OCRv6 tiny**，作为**显式可选**的 OCR 草稿分支；默认 preflight/audit/DOCX 转换行为不变，不调用 OCR，不强制安装 OCR 依赖。OCR 结果仅为可编辑文字草稿（`ocr:rapidocr_tiny`），不是 PDF 原生文本层，不还原版式/表格，须人工核对；复杂稿仍不适用。
+
+环境：Windows 11 / DSH `0.4.0-rc.1` / Python 3.12.10；默认依赖仍 6 个锁定项；另外安装了可选 `rapidocr==3.10.1`（onnxruntime 1.32.0 已有）。随包模型：`PP-OCRv6_det_tiny.onnx`（1,829,618 bytes，SHA-256 F42C0FBD…BD3D5）、`PP-OCRv6_rec_tiny.onnx`（4,489,813 bytes，SHA-256 E16E242D…251B），合计约 6.3 MB；`Global.use_cls=False`。
+
+| 场景 | 结果 |
+|---|---|
+| 默认 `preflight --pdf <扫描页>`（不加 `--ocr`） | FAIL，exit 1，`no_text_layer`（行为与 v0.3.0 相同） |
+| `preflight --ocr --out-dir ...` | PASS_WITH_WARNINGS，exit 0；识别合成中文扫描页 15 行、平均置信度约 0.999；`ocr_draft_used` 警告；落盘 `ocr_report.json` + `ocr_text.txt` |
+| 默认 `pdf_to_docx.py <扫描页> <out.docx>` | exit 2，明确拒绝；提示可显式 `--ocr-draft`；不产生输出 |
+| `pdf_to_docx.py ... --ocr-draft --report ...` | exit 0，`PASS_WITH_WARNINGS`；1 页 15 段可编辑 OCR 文字，0 原生表、0 图片（不重复嵌入整页扫描图）；`text_sources={"1":"ocr:rapidocr_tiny"}` |
+| `audit --docx --ocr --out-dir ...` | `PASS_WITH_WARNINGS`；`missing=0 / extra=0`（1 页）；`ocr_draft_pages=[1]`；`ocr_source` 检查写明是本地 RapidOCR tiny 草稿；`docx_text_audit.json` 的 `reference_text_source=ocr:rapidocr_tiny` 且提示“只证明转录一致，不证明识别无错” |
+| `audit --pptx --ocr` | exit 2，明确报“暂不支持”，不假装做了 OCR 核对 |
+| 可选依赖未安装/模型缺失或哈希不符 | `--ocr`/`--ocr-draft` 给出明确错误；默认路径仍正常（doctor 对未装 OCR 只给出 warn，不 fail 基础检查） |
+| 合成中文扫描页 OCR 草稿经 LibreOffice 转 PDF 目视 | 1 页文字可读，按 OCR 行框聚成行、行内按 x 排序；扫描表中的文字仍是普通段落（未转原生 Word 表，属草稿边界）；**不是 Word 实机验收** |
+| 可选依赖体积（本机实测下载） | RapidOCR 轮子 26.0 MB / 解压 30.9 MB；缺的依赖下载 47.7 MB / 解压 132.6 MB；本机已有 onnxruntime 1.32.0，故新增磁盘约 164 MB；全新机器再加大约 90 MB 下载 / 212 MB 磁盘（含 onnxruntime） |
+
+自动化：
+
+```text
+python skill/scripts/selfcheck.py               → SELFCHECK PASS
+python tests/smoke_test.py                      → SMOKE TEST PASS
+python tests/quality_tools_test.py              → QUALITY TOOLS TEST PASS
+python tests/docx_tools_test.py                 → DOCX TOOLS TEST PASS
+python tests/ocr_tools_test.py                  → OCR TOOLS TEST PASS
+node --test tests/plugin_contract_test.mjs      → 3 tests / 3 pass
+python skill/scripts/quality_gate.py doctor     → OK（含 OCR 可选 tiny 就绪）
+```
+
+`tests/ocr_tools_test.py` 覆盖：随包模型 SHA-256 校验、默认拒绝（无 `--ocr` 仍 `no_text_layer`）、`preflight --ocr` 证据与 `ocr_draft_used`、DOCX `--ocr-draft` 来源标记与不伪造原生表、统一 `audit --docx --ocr` 标注 OCR 基准、`audit --pptx --ocr` 明确拒绝、中文扫描草稿；未安装可选 `rapidocr` 时自动 SKIP。
+
+未做：Microsoft Word / PowerPoint 新实机验收、复杂版面/表格结构还原、云端 VLM、GitHub 上传与 DSH profile 迁移；未重跑历史 PPTX 真实渲染/COM/`.ppt` 往返。
+
+---
+
+## v0.3.0 基础路线验证：PDF→Word 扩展与改名（2026-12-28）
+
+本版只在**原有“仅简单 PDF”边界**内新增一条简单文档 → DOCX 的流式重排路线，并把插件名称改为“PDF逆转器”。没有把复杂稿纳入适用范围。
+
+环境：Windows 11 / DSH `0.4.0-rc.1` / Python 3.12.10；在原有锁定依赖之外新增 `python-docx==1.2.0`（`doctor` 通过并显示 6 个锁定依赖一致）。
+
+### 1. DOCX 路线本地实跑
+
+| 场景 | 结果 |
+|---|---|
+| 合成 2 页简单 PDF → DOCX（`pdf_to_docx.py`） | exit 0；1 张 4×3 原生 Word 表、1 张独立图片、中文/英文可编辑段落、1 个页间分页符；`PASS` |
+| `quality_gate.py audit --docx`（同一 PDF+DOCX） | `PASS`；`missing=0 / extra=0`；输出 `quality_report.json/txt`、`preflight.json`、`docx_audit.json`、`docx_text_audit.json` |
+| 人工删除 DOCX 中一段文字 | `docx_text_mismatch`，exit 1 |
+| 纯扫描 PDF → DOCX | exit 2，中文提示“第 1 页没有可提取文本层…本版不做 OCR”；不产生输出 |
+| 输出文件已存在 | exit 2，拒绝覆盖，原文件字节不变 |
+| 损坏 PDF / 超出 `--max-pages` / 仅选取部分页 | 损坏与超限均 exit 2；选页转换成功 |
+| 含合并线框的探针 PDF | 未伪装成原生表；保留正文文字，给出警告（当前实现未做复杂表拆分重排） |
+| 在 LibreOffice 中查看生成 DOCX | 转为 2 页 PDF，中文标题、正文、图片、网格表显示正确——**只是人工目视，不是 Microsoft Word 实机验收** |
+
+### 2. 自动化
+
+```text
+python skill/scripts/selfcheck.py               → SELFCHECK PASS
+python tests/smoke_test.py                      → SMOKE TEST PASS
+python tests/quality_tools_test.py              → QUALITY TOOLS TEST PASS
+python tests/docx_tools_test.py                 → DOCX TOOLS TEST PASS
+node --test tests/plugin_contract_test.mjs      → 3 tests / 3 pass
+python skill/scripts/quality_gate.py doctor     → OK
+```
+
+`tests/docx_tools_test.py` 覆盖：合成 PDF→DOCX 转换、原生表逐格文本、独立图片计数、段落文本与页分隔、统一 DOCX 审计（全部证据文件）、删除文字负例、扫描页拒绝、页码选择与页数上限、覆盖保护、损坏 PDF。
+
+### 3. 未做 / 不宣称
+
+- 未做新的 Microsoft Word 实机打开/逐页渲染验收；本轮只做了 LibreOffice 人工查看和结构与文字审计。正式对外交付 DOCX 前建议在 Word 中复核字体与分页。
+- 未新增 OCR；扫描件、复杂合并表、复杂图表/公式/多栏版面不在适用范围。
+- 未修改 PowerPoint 实机渲染、COM 行高、`.ppt` 往返的历史证据；本轮没有重跑它们。
+- 改名后旧插件标识 `pdf-pptx-reverser` 的既有 profile link 需要改用 `pdf-reverser`/`dsh-skill-pdf-reverser`；该迁移将在用户审阅确认后按发布步骤执行，本轮只提供本地说明。
+
+---
+
 ## v0.2.0 DSH 0.4.0-rc.1 兼容性验证（2026-12-28）
 
 本次只验证 DSH 宿主兼容性与既有工具链回归；**转换流程和“仅简单 PDF 演示稿”的适用边界未改变**，也不把历史 PowerPoint 实机结论说成本次重跑。
@@ -38,7 +115,7 @@ python skill/scripts/quality_gate.py doctor   → OK
 
 - 未重跑真实 50 页工程的 PowerPoint 实渲染、COM 行高、逐页目视、旧页回归与 `.ppt` 往返；这些仍属于 v0.1.x 的历史实机证据。
 - 只在 Windows 11 + DSH `0.4.0-rc.1` 实跑；`^0.4.0-rc.1` 按 SemVer 接受同一 0.4 系列，未逐个测试其他 0.4 版本，也不声明 v0.2.0 支持 DSH 0.3.x。
-- 结构化摘要在 `docs/evidence/dsh_v0_4_0_rc_1.json`。
+- 结构化摘要在 `docs/evidence/dsh_v0_3_0_rc_1.json`。
 
 ---
 

@@ -23,6 +23,12 @@ jobs:
         run: python tests/smoke_test.py
       - name: Public quality-tools regression
         run: python tests/quality_tools_test.py
+      - name: PDF to Word regression
+        run: python tests/docx_tools_test.py
+      - name: Install optional OCR dependencies (CI only)
+        run: python -m pip install -r requirements-ocr.txt
+      - name: Optional OCR branch regression
+        run: python tests/ocr_tools_test.py
       - name: DSH plugin contract regression
         run: node --test tests/plugin_contract_test.mjs
 

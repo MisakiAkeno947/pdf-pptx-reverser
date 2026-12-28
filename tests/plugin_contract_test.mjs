@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 test('exports a Cordis Host plugin that injects the skills registry', () => {
   assert.equal(typeof plugin.apply, 'function')
-  assert.equal(plugin.name, 'pdf-pptx-reverser')
+  assert.equal(plugin.name, 'pdf-reverser')
   assert.deepEqual(plugin.inject, ['skills'])
 })
 
@@ -27,11 +27,11 @@ test('registers the bundled skill using the DSH 0.4 registration contract', asyn
 
   assert.equal(registered.length, 1)
   const [skill] = registered
-  assert.equal(skill.name, 'pdf-pptx-reverser')
+  assert.equal(skill.name, 'pdf-reverser')
   assert.ok(skill.description.length > 0)
   assert.ok(skill.whenToUse.length > 0)
   assert.equal(skill.source, 'bundled')
-  assert.equal(skill.provider, 'pdf-pptx-reverser')
+  assert.equal(skill.provider, 'pdf-reverser')
   assert.deepEqual(skill.invocation, { modelInvocable: true, userInvocable: true })
   assert.equal(skill.resourceBase.kind, 'directory')
   assert.match(skill.resourceBase.path, /\/skill$/)
@@ -41,6 +41,9 @@ test('registers the bundled skill using the DSH 0.4 registration contract', asyn
   assert.ok(skill.content.includes('（v' + packageJson.version + '）'))
   assert.equal((await stat(skill.path)).isFile(), true)
   assert.equal((await stat(join(skill.resourceBase.path, 'scripts', 'quality_gate.py'))).isFile(), true)
+  assert.equal((await stat(join(skill.resourceBase.path, 'scripts', 'pdf_to_docx.py'))).isFile(), true)
+  assert.match(skill.description, /PPTX/)
+  assert.match(skill.description, /DOCX/)
 })
 
 test('manifest declares the verified DSH baseline and package metadata exports', async () => {

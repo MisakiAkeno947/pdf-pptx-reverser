@@ -1,4 +1,4 @@
 - insert:
-    - id: pdf-pptx-reverser
-      name: 'dsh-skill-pdf-pptx-reverser'
+    - id: pdf-reverser
+      name: 'dsh-skill-pdf-reverser'
       config: {}

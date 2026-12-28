@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-# The exporter integration in v0.1.1 was exercised with this release.
+# The exporter integration in v0.3.0 was exercised with this release.
 # A different version is reported as a warning, not a hard failure.
 TESTED_PPT_MASTER_VERSION = "6.10.0"
 

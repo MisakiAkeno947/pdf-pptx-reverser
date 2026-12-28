@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-28",
+  "version": "0.3.0",
+  "status": "local_review_not_published",
+  "feature": "optional local OCR draft via RapidOCR 3.10.1 + PP-OCRv6 tiny",
+  "default_behavior": "unchanged: no OCR, no OCR dependency loading; scanned pages still fail preflight (no_text_layer exit 1) and DOCX conversion (exit 2) without explicit flags",
+  "optional_dependencies": {
+    "requirements_file": "requirements-ocr.txt",
+    "rapidocr": "3.10.1",
+    "onnxruntime": "1.32.0",
+    "default_requirements_unchanged": true
+  },
+  "bundled_models": {
+    "dir": "skill/models/rapidocr_tiny/",
+    "PP-OCRv6_det_tiny.onnx": {"bytes": 1829618, "sha256": "F42C0FBD294D95EAC1A550E131B277DAC97462C8025FA4B6C3CEC1B7894BD3D5"},
+    "PP-OCRv6_rec_tiny.onnx": {"bytes": 4489813, "sha256": "E16E242DE5937AD92609223F19BC2AFF3727EE40B095F996907C24749BAD251B"},
+    "total_bytes": 6318431,
+    "classification_model_loaded": false,
+    "local_inference_only": true,
+    "network_api_calls": false
+  },
+  "explicit_paths": {
+    "preflight --ocr": "PASS_WITH_WARNINGS (exit 0); 15 synthetic Chinese OCR lines; mean confidence ~0.999; emits ocr_draft_used warning and ocr_report.json/ocr_text.txt; only pages without native text are OCR'd",
+    "pdf_to_docx --ocr-draft": "PASS_WITH_WARNINGS (exit 0); 15 editable OCR draft paragraphs on 1 page; 0 native tables, 0 duplicated full-page images; text_sources={'1':'ocr:rapidocr_tiny'}",
+    "audit --docx --ocr": "PASS_WITH_WARNINGS; missing=0/extra=0 vs OCR draft; ocr_draft_pages=[1]; reference_text_source=ocr:rapidocr_tiny; explicitly warns transcription-only, not OCR accuracy",
+    "audit --pptx --ocr": "explicitly unsupported (exit 2) rather than pretending"
+  },
+  "negative_checks": [
+    "default preflight on scanned PDF -> exit 1 no_text_layer",
+    "default pdf_to_docx on scanned PDF -> exit 2, no output",
+    "default audit --docx with OCR draft output -> exit 1",
+    "audit --pptx --ocr -> exit 2 unsupported",
+    "OCR draft DOCX contains no fabricated native tables or duplicate scanned page image"
+  ],
+  "tests": [
+    "python skill/scripts/selfcheck.py -> SELFCHECK PASS (exit 0)",
+    "python tests/smoke_test.py -> SMOKE TEST PASS (exit 0)",
+    "python tests/quality_tools_test.py -> QUALITY TOOLS TEST PASS (exit 0)",
+    "python tests/docx_tools_test.py -> DOCX TOOLS TEST PASS (exit 0)",
+    "python tests/ocr_tools_test.py -> OCR TOOLS TEST PASS (exit 0)",
+    "node --test tests/plugin_contract_test.mjs -> 3 pass (exit 0)",
+    "python skill/scripts/quality_gate.py doctor -> OK (tool_version 0.4.0; ocr:rapidocr PASS)"
+  ],
+  "size_measurements_windows_py312": {
+    "rapidocr_wheel_download_mb": 26.0,
+    "rapidocr_wheel_unpacked_mb": 30.9,
+    "missing_deps_download_mb": 47.7,
+    "missing_deps_unpacked_mb": 132.6,
+    "onnxruntime_version": "1.32.0",
+    "onnxruntime_already_installed": true,
+    "additional_disk_existing_env_mb": 163.5,
+    "fresh_machine_total_approx_download_mb": 90,
+    "fresh_machine_total_approx_disk_mb": 212
+  },
+  "visual_review": "OCR draft DOCX rendered to 1-page PDF via LibreOffice; text readable and ordered by OCR line clustering; table text remains plain paragraphs (no native Word table for raster scan), which is the declared draft boundary. Not a Microsoft Word real-machine acceptance.",
+  "not_done": [
+    "No Microsoft Word / PowerPoint real-machine acceptance for this round",
+    "No complex layout/table reconstruction; OCR is text draft only",
+    "No cloud VLM, no document uploads",
+    "No GitHub commit/push/release yet; local review only",
+    "No DSH profile migration yet"
+  ]
+}

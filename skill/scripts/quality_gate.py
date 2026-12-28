@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""v0.1.1 quality tools: environment doctor, scan preflight, static audit.
+"""v0.3.0 quality tools: environment doctor, scan preflight, static audit, optional OCR draft.
 
 This entry point orchestrates the existing helpers; it does not replace the
 full delivery gates (PowerPoint rendering, COM row heights, visual review,
@@ -37,7 +37,7 @@ FULL_PAGE_PICTURE_PCT = 95.0
 SCHEMA_VERSION = 1
 
 NOT_COVERED = [
-    "PowerPoint 实际打开与逐页渲染",
+    "PowerPoint / Word 实际打开与逐页渲染",
     "原生表 COM 行高/框体实测",
     "目视版式保真与字体缺失检查",
     "旧页回归（需要 baseline 与旧渲染图）",
@@ -48,14 +48,21 @@ QUALITY_GATE_EVIDENCE_FILES = (
     "quality_report.json", "quality_report.txt",
     "preflight_report.json", "preflight_report.txt",
     "preflight.json", "text_audit.json", "deck_audit.json", "compat_audit.json",
+    "docx_audit.json", "docx_text_audit.json",
 )
 
 REQ_IMPORTS = {
     "pymupdf": "pymupdf",
     "pillow": "PIL",
     "python-pptx": "pptx",
+    "python-docx": "docx",
     "lxml": "lxml",
     "numpy": "numpy",
+}
+
+OPTIONAL_OCR_IMPORTS = {
+    "rapidocr": "rapidocr",
+    "onnxruntime": "onnxruntime",
 }
 
 ISSUE_LABELS = {
@@ -66,7 +73,8 @@ ISSUE_LABELS = {
     "text_audit_error": "文本审计脚本执行失败",
     "object_audit_error": "对象审计脚本执行失败",
     "compat_audit_error": "兼容性审计脚本执行失败",
-    "page_count_mismatch": "PDF 与 PPTX 页数不一致",
+    "page_count_mismatch": "PDF 与 PPTX/DOCX 页数不一致",
+    "docx_text_mismatch": "DOCX 文字与 PDF 不一致",
     "notes_present": "存在备注，交付要求 notes=0",
     "table_placeholder": "仍有原生表占位 shape",
     "gradient_text_run": "存在渐变文字，需人工核对实际渲染与兼容性",
@@ -274,13 +282,51 @@ def build_doctor_report() -> dict:
     required_scripts = [
         "quality_gate.py", "pdf_probe.py", "audit_text.py", "audit_deck.py",
         "compat_audit.py", "native_tables.py", "export_pptx_local.py",
-        "render_powerpoint_slides.ps1",
+        "render_powerpoint_slides.ps1", "pdf_to_docx.py", "audit_docx.py",
+        "audit_docx_text.py", "ocr_tiny.py",
     ]
     missing_scripts = [name for name in required_scripts if not (SCRIPTS_DIR / name).is_file()]
     if missing_scripts:
         add("bundle", "质检脚本", "fail", "缺少：" + ", ".join(missing_scripts))
     else:
         add("bundle", "质检脚本", "pass", "核心 helper 均在 skill/scripts/")
+
+    # OCR is an explicit, optional branch: missing deps never fail the base install.
+    try:
+        from ocr_tiny import RAPIDOCR_VERSION, model_status, runtime_status
+        ocr_runtime = runtime_status()
+        ocr_models = model_status()
+    except Exception as exc:
+        ocr_runtime = {"installed": False, "version": None, "error": str(exc)}
+        ocr_models = {"ok": False, "missing_or_bad": [str(exc)], "files": []}
+        RAPIDOCR_VERSION = "3.10.1"
+    if not (SCRIPTS_DIR.parent / "models" / "rapidocr_tiny" / "PP-OCRv6_det_tiny.onnx").is_file():
+        ocr_models = {"ok": False, "missing_or_bad": ["PP-OCRv6_det_tiny.onnx"], "files": []}
+    ocr_missing = []
+    for dist_name, import_name in OPTIONAL_OCR_IMPORTS.items():
+        try:
+            importlib.import_module(import_name)
+        except Exception:
+            ocr_missing.append(dist_name)
+    if not ocr_runtime.get("installed"):
+        add("ocr:rapidocr", "OCR（可选）", "warn",
+            "未安装 RapidOCR（%s）；默认 preflight/audit/转换不依赖 OCR，只有 --ocr 需要。"
+            % (ocr_runtime.get("error") or "rapidocr 不可用"))
+    elif ocr_runtime.get("version") != RAPIDOCR_VERSION:
+        add("ocr:rapidocr", "OCR（可选）", "warn",
+            "已装 RapidOCR %s，本版按 %s 验证；只有 --ocr 需要。"
+            % (ocr_runtime.get("version") or "未知", RAPIDOCR_VERSION))
+    elif ocr_missing:
+        add("ocr:rapidocr", "OCR（可选）", "warn",
+            "RapidOCR 已装但缺少可选运行时：%s；只有 --ocr 需要。" % ", ".join(ocr_missing))
+    elif not ocr_models.get("ok"):
+        add("ocr:rapidocr", "OCR（可选）", "warn",
+            "RapidOCR 已装但随包 tiny 模型缺失或校验失败：%s；请从仓库获取 skill/models/rapidocr_tiny/。"
+            % ", ".join(ocr_models.get("missing_or_bad") or []))
+    else:
+        add("ocr:rapidocr", "OCR（可选，tiny）", "pass",
+            "RapidOCR %s + 本地 PP-OCRv6 tiny 两模型，显式 --ocr 才用；默认路径不加载。"
+            % ocr_runtime.get("version"))
 
     try:
         from skill_env import TESTED_PPT_MASTER_VERSION, ppt_master_status
@@ -320,7 +366,7 @@ def build_doctor_report() -> dict:
     lo = find_libreoffice()
     if lo:
         add("renderer:libreoffice", "LibreOffice", "pass",
-            "找到 %s（仅诊断；v0.1.1 未用 LibreOffice 作为验收等级）" % lo)
+            "找到 %s（仅诊断；quality_gate 不把它当作验收等级）" % lo)
     else:
         add("renderer:libreoffice", "LibreOffice", "warn",
             "未找到 soffice；没有 PowerPoint 时也缺少备用查看/渲染工具")
@@ -350,7 +396,7 @@ def build_doctor_report() -> dict:
 
 def format_doctor(report: dict) -> str:
     lines = [
-        "PDF→PPTX 质量工具环境体检  |  结果：%s" % report["overall"],
+        "PDF逆转器 质量工具环境体检  |  结果：%s" % report["overall"],
         "平台：%s %s · Python %s" % (
             report["platform"]["system"], report["platform"]["release"],
             report["platform"]["python"]),
@@ -509,8 +555,54 @@ def format_preflight(report: dict) -> str:
         lines.extend(format_issue_lines(report["issues"]))
     else:
         lines.append("问题/提醒：无")
-    lines.append("说明：这里只查 PDF 文本层，不调用 OCR，不修改文件。")
+    lines.append("说明：这里检查 PDF 原生文本层；默认不调用 OCR、不修改文件。"
+                 if not report.get("ocr_requested")
+                 else "说明：已按显式 --ocr 对无文本页生成 RapidOCR tiny 草稿；草稿不是原生文本层，请人工核对。")
     return "\n".join(lines)
+
+
+class OCRUnavailableError(RuntimeError):
+    pass
+
+
+def apply_ocr_to_preflight(pdf_path: Path, pages: list[int], preflight: dict) -> dict | None:
+    """Explicitly shared OCR draft for pages with no native text layer.
+
+    Importing and running RapidOCR happens only inside this opt-in branch.
+    """
+    from ocr_tiny import OCRUnavailable, ocr_pdf
+    no_text = set(preflight["no_text_pages"])
+    if not no_text:
+        preflight["ocr"] = {"requested": True, "pages": [], "status": "SKIP",
+                            "note": "所选页面都有 PDF 原生文本层，未调用 OCR。"}
+        return None
+    try:
+        ocr_report = ocr_pdf(pdf_path, pages=sorted(no_text))
+    except OCRUnavailable as exc:
+        raise OCRUnavailableError(str(exc)) from exc
+    ocr_by_page = {p["page"]: p for p in ocr_report["pages"]}
+    for row in preflight["pages"]:
+        if row["page"] in no_text:
+            row["ocr_text_chars"] = len("".join(ocr_by_page[row["page"]]["text"].split()))
+    preflight["ocr"] = {
+        "requested": True, "status": ocr_report["status"],
+        "pages": sorted(no_text), "engine": ocr_report["engine"],
+        "source_notice": ocr_report["source_notice"],
+    }
+    kept = []
+    for issue in preflight["issues"]:
+        if (issue.get("code") == "no_text_layer" and issue.get("page") in no_text
+                and issue.get("severity") == "fail"):
+            kept.append({
+                "severity": "warn", "code": "ocr_draft_used", "page": issue["page"],
+                "message": "第 %d 页无 PDF 原生文本层；已按 --ocr 生成 RapidOCR tiny 草稿（不是原生文本层，不能冒充原文，请人工核对）。"
+                           % issue["page"],
+            })
+        else:
+            kept.append(issue)
+    preflight["issues"] = kept
+    preflight["status"] = "fail" if any(i["severity"] == "fail" for i in kept) else "pass"
+    return ocr_report
 
 
 def command_preflight(args) -> int:
@@ -521,6 +613,13 @@ def command_preflight(args) -> int:
     pages = parse_page_spec(args.pages, total_pages)
     threshold = max(0, args.low_text_threshold)
     preflight = preflight_pdf(pdf_path, pages, threshold, args.allow_empty_text_pages)
+    ocr_requested = bool(getattr(args, "ocr", False))
+    ocr_report = None
+    if ocr_requested:
+        try:
+            ocr_report = apply_ocr_to_preflight(pdf_path, pages, preflight)
+        except OCRUnavailableError as exc:
+            raise GateError("--ocr 分支不可用：%s" % exc) from exc
     issues = preflight["issues"]
     if any(issue["severity"] == "fail" for issue in issues):
         status, exit_code = "FAIL", 1
@@ -547,14 +646,24 @@ def command_preflight(args) -> int:
         "issues": issues,
         "status": status,
         "exit_code": exit_code,
+        "ocr_requested": ocr_requested,
     }
+    if preflight.get("ocr"):
+        report["ocr"] = preflight["ocr"]
     human = format_preflight(report)
     if args.out_dir:
         out_dir = prepare_evidence_dir(args.out_dir)
         write_json(out_dir / "preflight_report.json", report)
         (out_dir / "preflight_report.txt").write_text(human + "\n", encoding="utf-8")
+        if ocr_report is not None:
+            write_json(out_dir / "ocr_report.json", ocr_report)
+            (out_dir / "ocr_text.txt").write_text(
+                "\n\n".join("=== 第 %d 页（OCR 草稿）===\n%s" % (p["page"], p["text"])
+                            for p in ocr_report["pages"]) + "\n", encoding="utf-8")
         report["evidence_dir"] = str(out_dir)
         report["evidence_files"] = ["preflight_report.json", "preflight_report.txt"]
+        if ocr_report is not None:
+            report["evidence_files"] += ["ocr_report.json", "ocr_text.txt"]
         write_json(out_dir / "preflight_report.json", report)
         human = format_preflight(report) + "\n证据目录：" + str(out_dir)
         (out_dir / "preflight_report.txt").write_text(human + "\n", encoding="utf-8")
@@ -567,6 +676,9 @@ def command_preflight(args) -> int:
 
 
 def command_audit(args) -> int:
+    if args.docx:
+        from audit_docx_gate import command_audit_docx
+        return command_audit_docx(args)
     pptx_path = Path(args.pptx).resolve()
     if not pptx_path.is_file():
         raise GateError("找不到 PPTX：%s" % args.pptx)
@@ -594,6 +706,9 @@ def command_audit(args) -> int:
         round(presentation.slide_height / 914400, 3),
     ]
     del presentation
+
+    if getattr(args, "ocr", False):
+        raise GateError("audit --ocr 暂不支持：OCR 目前通过 preflight --ocr 或 DOCX --ocr 草稿路线使用；请不要声称已做 OCR 文本核对。")
 
     checks = []
     issues = []
@@ -916,7 +1031,7 @@ def format_audit_human(report: dict) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="v0.1.1 质量工具：环境体检、扫描页预检、统一静态审计。"
+        description="PDF逆转器质量工具：环境体检、扫描页预检、统一静态审计（PPTX / DOCX）。"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -931,17 +1046,23 @@ def build_parser() -> argparse.ArgumentParser:
                            help="低于此字符数给出提醒（默认 10，0 关闭）")
     preflight.add_argument("--allow-empty-text-pages", action="store_true",
                            help="显式接受无文本层页面，将其从失败降为提醒并跳过其文本比对")
+    preflight.add_argument("--ocr", action="store_true",
+                           help="可选 OCR 分支：仅对无文本层页面用本地 RapidOCR tiny 生成草稿（非原生文本层；默认关闭）")
     preflight.add_argument("--json", action="store_true")
     preflight.add_argument("--out-dir", help="保存 JSON/TXT 证据的目录")
     preflight.set_defaults(func=command_preflight)
 
     audit = subparsers.add_parser("audit", help="合并预检、文字召回、对象与兼容性静态检查")
-    audit.add_argument("--pptx", required=True)
+    target = audit.add_mutually_exclusive_group(required=True)
+    target.add_argument("--pptx", help="要审计的 PPTX（PDF→PPTX 路线）")
+    target.add_argument("--docx", help="要审计的 DOCX/Word（PDF→DOCX 路线）")
     audit.add_argument("--pdf", help="提供 PDF 时做页数/扫描预检与文本覆盖比对；省略则只检查结构")
-    audit.add_argument("--pages", help="PDF/PPTX 页段（1-based，如 1-5,7）；省略表示全部 PDF 页")
+    audit.add_argument("--pages", help="PDF/目标文件页段（1-based，如 1-5,7）；省略表示全部目标页")
     audit.add_argument("--low-text-threshold", type=int, default=LOW_TEXT_DEFAULT)
     audit.add_argument("--allow-empty-text-pages", action="store_true",
                        help="显式接受无文本层页面，不因缺少文本层本身判失败")
+    audit.add_argument("--ocr", action="store_true",
+                       help="仅 DOCX 路线支持可选 OCR 草稿（与 --docx 同用）；PPTX 路线暂不支持")
     audit.add_argument("--json", action="store_true")
     audit.add_argument("--out-dir", help="写出汇总与子报告 JSON/TXT 的证据目录")
     audit.set_defaults(func=command_audit)

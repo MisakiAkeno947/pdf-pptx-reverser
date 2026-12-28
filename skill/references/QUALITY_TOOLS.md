@@ -1,6 +1,6 @@
-# 质量工具（v0.1.1）
+# 质量工具（v0.3.0）
 
-> **先看范围：本 skill 仅适用于简单 PDF 演示稿的辅助转换，复杂稿不适用。** 本页的 `preflight`/`audit` 只能检查文本层和若干客观项，**不能判断“内容是否复杂”或证明复杂稿可交付**；复杂度必须由人按 `SKILL.md` 的边界判断。复杂图表、公式、多栏版面、复杂表格、扫描件等请停止并改用专业工具或人工。
+> **先看范围：本 skill 仅适用于简单 PDF（演示稿 → PPTX；简单文档 → DOCX），复杂稿不适用。** 本页的 `preflight`/`audit` 只能检查文本层和若干客观项，**不能判断“内容是否复杂”或证明复杂稿可交付**；复杂度必须由人按 `SKILL.md` 的边界判断。复杂图表、公式、多栏版面、复杂/合并表格、扫描件等请停止并改用专业工具或人工。
 
 `quality_gate.py` 把常用的**环境体检、扫描页预检、静态验收**收成一个入口。它调用原来的 `audit_text.py`、`audit_deck.py`、`compat_audit.py`，没有另造一套判定标准。
 
@@ -19,13 +19,21 @@ $gate = "$SKILL_DIR/scripts/quality_gate.py"
 # 3) 对一份 PDF 和 PPTX 做统一静态检查，并留下证据文件
 & $py -X utf8 $gate audit --pdf "D:/in/deck.pdf" --pptx "D:/out/final.pptx" `
   --pages 1-10 --out-dir "D:/work/quality_gate_p01_p10"
+
+# 3b) 对一份 PDF 和 DOCX（Word 路线）做统一静态检查
+& $py -X utf8 $gate audit --pdf "D:/in/doc.pdf" --docx "D:/out/result.docx" `
+  --pages 1-10 --out-dir "D:/work/quality_gate_docx"
+
+# 4) v0.3.0 可选 OCR 草稿（默认不启用；需先装 requirements-ocr.txt）
+& $py -X utf8 $gate preflight --pdf "D:/in/scanned.pdf" --ocr --out-dir "D:/work/ocr_preflight"
+& $py -X utf8 $gate audit --pdf "D:/in/scanned.pdf" --docx "D:/out/ocr_draft.docx" --ocr --out-dir "D:/work/qa_ocr"
 ```
 
 退出码：**0** = 通过（可能是 `PASS_WITH_WARNINGS`）；**1** = 有硬失败；**2** = 参数/依赖/文件读取等工具使用错误。脚本默认输出中文摘要；加 `--json` 只输出机器可读 JSON。
 
 ## doctor：环境体检
 
-检查 Python ≥ 3.12、`requirements.txt` 的精确版本、是否可导入 PyMuPDF / Pillow / python-pptx / lxml / numpy、核心 helper 是否齐全、可选的 `ppt-master-comfyui` 导出器及 PowerPoint COM / LibreOffice 是否可见。
+检查 Python ≥ 3.12、`requirements.txt` 的精确版本、是否可导入 PyMuPDF / Pillow / python-pptx / python-docx / lxml / numpy、核心 helper 是否齐全、可选的 `ppt-master-comfyui` 导出器及 PowerPoint COM / LibreOffice 是否可见。
 
 - 缺必装依赖 → `FAIL`（退出 1）。
 - 没有 PowerPoint、LibreOffice 或 `ppt-master-comfyui` → 只是提醒（退出 0），因为静态检查仍可运行；但**不能因此跳过实际 PowerPoint 验收**。
@@ -54,6 +62,14 @@ $gate = "$SKILL_DIR/scripts/quality_gate.py"
 
 只给 `--pptx` 时也可以做第 4、5 项，但清楚标注 `scope=pptx_only`，没有做文字覆盖比对。`--pages 1-3,5` 只限制 PDF 预检与文字比对，对象/兼容检查仍看整个 PPTX。
 
+### 可选 OCR 草稿（v0.3.0，仅显式开启）
+
+- 默认 `preflight` 仍是 `no_text_layer` 失败，不加 `--ocr` 不调用 OCR。
+- `preflight --ocr`：只对无文本层页面调用随包 RapidOCR + PP-OCRv6 tiny；把该页的 `no_text_layer` 硬失败改为 `ocr_draft_used` 警告，证据目录新增 `ocr_report.json` / `ocr_text.txt`；状态为 `PASS_WITH_WARNINGS`。若所选页全有原生文本层，则跳过 OCR（`ocr.status=SKIP`）。
+- `audit --docx --ocr`：无文本页的逐页文字覆盖基准是 OCR 草稿，报告增加 `ocr_draft_pages` 与 `ocr_source` 检查；**只能证明 DOCX 与 OCR 草稿转录一致，不证明 OCR 识别无错**。
+- `audit --pptx --ocr` **暂不支持**，会明确报错（exit 2），避免假装做了 OCR 文字核对。
+- 缺少 `requirements-ocr.txt` 依赖、随包 tiny 模型缺失/校验失败时，`--ocr` 给出明确错误；默认路径不受影响。
+
 `--out-dir` 会写：
 
 | 文件 | 内容 |
@@ -64,6 +80,7 @@ $gate = "$SKILL_DIR/scripts/quality_gate.py"
 | `text_audit.json` | 逐页 missing/extra 明细（有 PDF 且完成文字比对时） |
 | `deck_audit.json` | 原始对象审计 |
 | `compat_audit.json` | 原始兼容性审计 |
+| `ocr_report.json` / `ocr_text.txt` | 显式 `--ocr` 时的 OCR 草稿明细/文字（`preflight`）；`audit --docx --ocr` 的证据目录也会含 `ocr_report.json` |
 
 `--out-dir` 视为**本次运行**的证据目录：写入前会删除本工具已知的旧报告文件名（`quality_report.*`、`preflight*.json/txt`、`text_audit.json`、`deck_audit.json`、`compat_audit.json`），避免复用目录时把上一次的文字/PDF 证据误看成本次结果；目录中的其他文件保留不动。需要同时保留两份结果时，请用不同目录。
 

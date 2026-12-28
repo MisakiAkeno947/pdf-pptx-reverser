@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Static self-check for the pdf-pptx-reverser bundle (no network, no Office).
+"""Static self-check for the pdf-reverser bundle (no network, no Office).
 
 Run: python <repo>/skill/scripts/selfcheck.py
 """
@@ -30,7 +30,7 @@ def main():
     if not m: fail("SKILL.md has no frontmatter")
     fm = m.group(1)
     name = re.search(r"^name:\s*(.+)$", fm, re.M).group(1).strip()
-    if name != "pdf-pptx-reverser": fail("skill name is not pdf-pptx-reverser")
+    if name != "pdf-reverser": fail("skill name is not pdf-reverser")
     if not re.search(r"^description:\s*\S", fm, re.M): fail("description missing")
     print("skill name:", name)
     # package.json
@@ -42,6 +42,10 @@ def main():
     for loc in ("zh", "en"):
         meta = json.loads((REPO / "locale" / (loc + ".json")).read_text(encoding="utf-8"))
         if not meta.get("meta", {}).get("title"): fail("locale meta.title missing: " + loc)
+        if loc == "zh" and meta.get("meta", {}).get("title") != "PDF逆转器":
+            fail("zh locale meta.title is not PDF逆转器")
+        if loc == "en" and meta.get("meta", {}).get("title") != "PDF reverser":
+            fail("en locale meta.title is not PDF reverser")
         if not meta.get("meta", {}).get("description"): fail("locale meta.description missing: " + loc)
     ET.parse(REPO / "icon.svg")
     print("package/locale/icon: OK")
@@ -50,7 +54,7 @@ def main():
         py_compile.compile(str(p), doraise=True)
     print("python syntax: OK")
     # runtime dependencies
-    for mod in ("pymupdf", "PIL", "pptx", "lxml", "numpy"):
+    for mod in ("pymupdf", "PIL", "pptx", "docx", "lxml", "numpy"):
         try:
             m2 = __import__(mod)
             print("module", mod, getattr(m2, "__version__", "present"))
@@ -62,12 +66,17 @@ def main():
                 "templates/PILOT_REPORT_TEMPLATE.md"):
         if not (SKILL / rel).is_file(): fail("missing " + rel)
     for script in ("compat_audit.py", "roundtrip_check.py", "image_diff.py", "save_legacy_ppt.ps1",
-                   "quality_gate.py", "skill_env.py"):
+                   "quality_gate.py", "skill_env.py", "pdf_to_docx.py", "audit_docx.py",
+                   "audit_docx_text.py", "ocr_tiny.py"):
         if not (HERE / script).is_file(): fail("missing " + script)
+    for model in ("PP-OCRv6_det_tiny.onnx", "PP-OCRv6_rec_tiny.onnx"):
+        model_path = SKILL / "models" / "rapidocr_tiny" / model
+        if not model_path.is_file(): fail("missing OCR tiny model: " + model)
+    if not (REPO / "requirements-ocr.txt").is_file(): fail("missing optional OCR requirements")
     req_lines = [line.split("#", 1)[0].strip() for line in
                  (REPO / "requirements.txt").read_text(encoding="utf-8").splitlines()]
     pinned = [line for line in req_lines if "==" in line and not line.startswith("-")]
-    if len(pinned) < 5: fail("requirements.txt is not fully pinned")
+    if len(pinned) < 6: fail("requirements.txt is not fully pinned")
     print("pinned requirements: OK (%d)" % len(pinned))
     print("references/templates: OK")
     print("SELFCHECK", "PASS" if ok else "FAIL")
