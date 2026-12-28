@@ -5,7 +5,7 @@
 - **基线版本：** v0.2.0（公开 main）
 - **目标版本：** **v0.3.0**
 - **目标 DSH：** `^0.4.0-rc.1`
-- **当前状态：** 本地审阅稿，未提交/推送/发布 GitHub，等你审核
+- **发布状态：** 已发布 GitHub v0.3.0（2026-12-28）；commit `7d8bcaa`，tag `v0.3.0`，Release <https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0>
 
 ## 1. 一句话结论
 
@@ -45,7 +45,7 @@
 
 - 插件页显示名：**PDF逆转器**；英文 **PDF reverser**；DSH 标识 / Skill 名 / provider：`pdf-reverser`；包名 `dsh-skill-pdf-reverser`；`cordis.patch.yml` 的 id/name 同步。
 - 历史 v0.1.x、v0.2.0 报告与旧发布记录保留旧名。
-- 当前本地 DSH profile 的旧包链接还指 `dsh-skill-pdf-pptx-reverser`，**本轮没动 profile**；等你审核后再迁移并验证启用。
+- 本地 DSH profile 已完成迁移：旧 bundle `dsh-skill-pdf-pptx-reverser` 已移除，新包 `dsh-skill-pdf-reverser` 0.3.0 已安装并启用（`application: applied`，无警告）；技能目录已加载 `pdf-reverser` v0.3.0。
 - DSH 引擎范围仍 `^0.4.0-rc.1`。
 
 ### 3.2 PDF→Word（DOCX，v0.3.0 新增）
@@ -85,7 +85,7 @@
 
 - 未做 Microsoft Word / PowerPoint 新实机验收；只做结构/文字审计 + LibreOffice 目视。
 - 未实现复杂版面/表格结构重建、未做云端 VLM；OCR 仅文字草稿，阅读顺序/版式/识别零错误都不保证；复杂稿仍不适用。
-- 未上传 GitHub；未迁移 DSH profile 旧包链接。
+- GitHub 已发布 v0.3.0；本地 DSH profile 旧包链接已迁移并验证启用。
 - 历史 PPTX 真实渲染、COM 行高、`.ppt` 往返仍引用 v0.1.x 历史证据，未重跑。
 
 ## 5. 升级提示
@@ -95,10 +95,12 @@
 - 默认依赖 `requirements.txt` 不变；OCR 是可选 `requirements-ocr.txt`，不装不影响默认路径。
 - 旧版本升级时请在 DSH Plugins 移除/关闭旧插件，再用本项目目录添加启用，新会话用 `pdf-reverser` 触发。
 
-## 6. 待你审核确认
+## 6. 审核结论与发布结果
 
-1. 接受 **v0.3.0** 作为这次大更新版本（含改名、PDF→Word、可选 RapidOCR tiny OCR 草稿）吗？
-2. 接受 OCR 默认关闭、显式 `--ocr` / `--ocr-draft`，且约 6.3 MB 的 tiny 模型随包提交进仓库吗？（若想 Release 附件/首次下载也可以说）
-3. 确认后我再提交、打 `v0.3.0` tag、推 GitHub `main`、建 GitHub Release，并迁移本地 DSH profile 的旧包链接、实际启用验证。
+用户已确认接受本版范围（2026-12-28），发布已完成：
 
-**未上传 GitHub，等你下一步指示。**
+1. 接受 **v0.3.0** 作为这次大更新版本（含改名、PDF→Word、可选 RapidOCR tiny OCR 草稿）。
+2. 接受 OCR 默认关闭、显式 `--ocr` / `--ocr-draft`，且约 6.3 MB 的 tiny 模型随包提交进仓库。
+3. 已提交、打 `v0.3.0` tag、推送 GitHub `main`、创建 GitHub Release，并迁移本地 DSH profile 的旧包链接、验证启用。
+
+**GitHub Release：** <https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0>

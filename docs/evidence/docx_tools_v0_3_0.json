@@ -1,7 +1,15 @@
 {
   "date": "2026-12-28",
   "version": "0.3.0",
-  "status": "local_review_not_published",
+  "status": "published_github_v0.3.0",
+  "publication": {
+    "date": "2026-12-28",
+    "commit": "7d8bcaafcd6cc93c71fd3ea8370f674060e7e475",
+    "tag": "v0.3.0",
+    "release_url": "https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0",
+    "github_release_id": 500813977,
+    "profile_migration": "removed dsh-skill-pdf-pptx-reverser; installed and enabled dsh-skill-pdf-reverser 0.3.0 (application applied, warnings [])"
+  },
   "plugin_identity": {
     "name": "PDF逆转器",
     "skill_name": "pdf-reverser",
@@ -10,7 +18,7 @@
   },
   "route_added": "PDF -> editable DOCX (Word), simple text-layer documents only",
   "scope_guardrails": [
-    "No OCR; scanned/image-only pages cause conversion exit 2",
+    "Default no OCR; scanned/image-only pages cause conversion exit 2 (optional explicit --ocr-draft is separate, see ocr_tiny_v0_3_0.json)",
     "Merged/complex tables are not faked as native tables; warning + body text retained",
     "Default max 30 pages; existing output is not overwritten",
     "Flow-based document conversion does not promise pixel-perfect layout or page fidelity"
@@ -49,8 +57,6 @@
   "not_done": [
     "No Microsoft Word real-machine render/acceptance",
     "No new PowerPoint real render / COM / .ppt roundtrip rerun",
-    "No OCR or complex-merged-table reconstruction",
-    "No GitHub push/tag/release yet; local review only",
-    "Local DSH profile still uses old plugin link until user approves migration"
+    "No complex-merged-table reconstruction; optional OCR draft is covered separately in ocr_tiny_v0_3_0.json"
   ]
 }

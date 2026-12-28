@@ -1,6 +1,6 @@
 # 更新介绍 · 审阅稿（v0.3.0）
 
-> 状态：**本地审阅稿，尚未上传 GitHub**。详细说明见 `docs/RELEASE_REPORT_v0.3.0.md`。
+> 状态：**已发布 GitHub v0.3.0**（Release: <https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0>）。详细说明见 `docs/RELEASE_REPORT_v0.3.0.md`。
 
 ## 一句话
 
@@ -29,10 +29,8 @@
 - 基础 Word 路线：合成 2 页简单 PDF → 1 张 4×3 原生 Word 表、1 张图片、中英文段落，`audit --docx` PASS。
 - LibreOffice 目视 OCR 草稿 1 页：文字可读、按行排序；扫描表仍是普通段落。**不是 Microsoft Word 实机验收**；也没重跑 PowerPoint 实机。
 
-## 等你审核
+## 审核与发布结果
 
-1. 接受 **v0.3.0** 作为这次大更新版本吗？
-2. 接受默认关闭、显式 `--ocr` / `--ocr-draft`，且约 6.3 MB 的 tiny 模型随包进仓库吗？
-3. 确认后我再提交、打 `v0.3.0` tag、推 GitHub 建 Release，并迁移 profile 旧插件链接、启用验证。
+用户已接受本版范围与约 6.3 MB 的 tiny 模型随包。发布已完成：commit `7d8bcaa`，tag `v0.3.0`，GitHub Release <https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0>；本地 DSH profile 已迁移为 `dsh-skill-pdf-reverser` 0.3.0 并启用验证。
 
-本轮未上传 GitHub，等你的下一步指示。
+已上传 GitHub，并完成本地 profile 迁移与启用验证。

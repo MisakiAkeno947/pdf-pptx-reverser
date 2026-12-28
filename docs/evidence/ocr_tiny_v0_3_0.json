@@ -1,7 +1,15 @@
 {
   "date": "2026-12-28",
   "version": "0.3.0",
-  "status": "local_review_not_published",
+  "status": "published_github_v0.3.0",
+  "publication": {
+    "date": "2026-12-28",
+    "commit": "7d8bcaafcd6cc93c71fd3ea8370f674060e7e475",
+    "tag": "v0.3.0",
+    "release_url": "https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0",
+    "github_release_id": 500813977,
+    "profile_migration": "removed dsh-skill-pdf-pptx-reverser; installed and enabled dsh-skill-pdf-reverser 0.3.0 (application applied, warnings [])"
+  },
   "feature": "optional local OCR draft via RapidOCR 3.10.1 + PP-OCRv6 tiny",
   "default_behavior": "unchanged: no OCR, no OCR dependency loading; scanned pages still fail preflight (no_text_layer exit 1) and DOCX conversion (exit 2) without explicit flags",
   "optional_dependencies": {
@@ -39,7 +47,7 @@
     "python tests/docx_tools_test.py -> DOCX TOOLS TEST PASS (exit 0)",
     "python tests/ocr_tools_test.py -> OCR TOOLS TEST PASS (exit 0)",
     "node --test tests/plugin_contract_test.mjs -> 3 pass (exit 0)",
-    "python skill/scripts/quality_gate.py doctor -> OK (tool_version 0.4.0; ocr:rapidocr PASS)"
+    "python skill/scripts/quality_gate.py doctor -> OK (tool_version 0.3.0; ocr:rapidocr PASS)"
   ],
   "size_measurements_windows_py312": {
     "rapidocr_wheel_download_mb": 26.0,
@@ -56,8 +64,6 @@
   "not_done": [
     "No Microsoft Word / PowerPoint real-machine acceptance for this round",
     "No complex layout/table reconstruction; OCR is text draft only",
-    "No cloud VLM, no document uploads",
-    "No GitHub commit/push/release yet; local review only",
-    "No DSH profile migration yet"
+    "No cloud VLM, no document uploads"
   ]
 }

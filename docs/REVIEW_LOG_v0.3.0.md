@@ -1,7 +1,7 @@
 # v0.3.0 审阅日志（合并版）
 
 - **审阅对象：** PDF逆转器 v0.3.0（基线 v0.2.0）
-- **状态：** 本地审阅稿，未提交/推送/发布 GitHub
+- **状态：** 已发布 GitHub v0.3.0（commit `7d8bcaa`，tag `v0.3.0`）；本地 DSH profile 已迁移并启用验证
 - **版本说明：** 正式只发布 **v0.3.0**；这是一次大更新，把改名 + PDF→Word + 可选 RapidOCR tiny OCR 草稿合并为一个版本发布。
 
 ## 2026-12-28 · 立项与改名
@@ -33,7 +33,13 @@
 - 基础 Word：合成 2 页简单 PDF → 1 张 4×3 原生 Word 表、1 张图片、中英文段落，`audit --docx` PASS。
 - LibreOffice 目视基础 DOCX 与 OCR 草稿 OK；**不是 Microsoft Word 实机验收**。
 
-## 未做 / 待审核
+## 2026-12-28 · 发布与 profile 迁移
 
-- 未做 Word/PowerPoint 新实机验收；未做复杂版面/表格结构还原、未接云端 VLM；未上传 GitHub；未迁移本地 profile 旧链接。
-- 待用户审核：接受 v0.3.0 合并范围、接受 tiny 模型随包（约 6.3 MB）；确认后再提交、打 `v0.3.0` tag、推 GitHub、建 Release 并迁移 profile。
+- 用户确认接受 v0.3.0 范围与约 6.3 MB 的 tiny 模型随包。
+- 提交 `7d8bcaa`（release: v0.3.0 rename, PDF→Word, optional RapidOCR tiny OCR draft），创建并推送 tag `v0.3.0`；推送 `main` 与 tag 成功。
+- 创建 GitHub Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.3.0>（id 500813977，非 draft、非 prerelease，target commit 7d8bcaa）。
+- 本地 profile 迁移：通过 `plugin_manager` 移除旧 bundle `dsh-skill-pdf-pptx-reverser`（application applied，无警告），安装本地目录 `D:\gongzuoqu2\projects\pdf-pptx-reverser` 为 `dsh-skill-pdf-reverser` 0.3.0（application applied，无警告）；清理旧的孤立 node_modules junction；运行时只存在新包 `include:pdf-reverser`，技能目录加载 `pdf-reverser` v0.3.0。
+
+## 未做 / 边界
+
+- 未做 Word/PowerPoint 新实机验收；未做复杂版面/表格结构还原、未接云端 VLM。
