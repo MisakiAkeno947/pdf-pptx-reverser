@@ -5,7 +5,7 @@
 - **基线版本：** v0.1.1（公开 main 当前版本）
 - **目标版本：** v0.2.0
 - **目标 DSH：** 0.4.0-rc.1（实际运行版本）
-**当前状态：** 已通过用户审核（2026-12-28）；正在发布到 GitHub，发布结果在提交后补记。
+**当前状态：** 已通过用户审核并上传 GitHub；Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.2.0>
 
 ## 1. 一句话结论
 
@@ -79,4 +79,8 @@ v0.2.0 是一次 **DSH 兼容性更新**：把 `engines.dsh` 从 `^0.3.0-rc.2` �
 - 用户已审核通过，同意以 `v0.2.0` 发布，并确认只适配 DSH 0.4 系列、不再声明支持 0.3.x。
 - 发布方案：提交本次全部改动 → 创建 tag `v0.2.0` → 推送 `main` 与 tag 到 <https://github.com/MisakiAkeno947/pdf-pptx-reverser.git> → 用 `docs/GITHUB_RELEASE_v0.2.0.md` 创建 GitHub Release → 补充发布结果记录。
 - 发布前已核对远端最新 `main` 与本地一致（`1e09d4c`），远端不存在 `v0.2.0` tag。
-- 发布结果：待补记。
+- 发布提交：`e2dc4b31a877867901d6822befdda6208fe7ed6b`（`release: v0.2.0 DSH 0.4.0-rc.1 compatibility`）。
+- Git tag：`v0.2.0`（annotated tag 对象 `dbd596a1810f29143db5cc5c10947a584a26a2fd`，指向发布提交），已推送。
+- GitHub Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.2.0>，名称《v0.2.0 — 适配 DSH 0.4.0-rc.1》，ID `500709132`，于 2026-12-28T10:44:03Z 发布（非 draft、非 prerelease）；正文使用 `docs/GITHUB_RELEASE_v0.2.0.md`。
+- GitHub Actions `quality`：发布提交上的 `synthetic-quality` job 成功；`Static self-check`、`Existing smoke test`、`Public quality-tools regression`、`DSH plugin contract regression` 全部 success。Run：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/52278253805>（main push；tag push 的 run 为 <https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/52278247994>，同样成功）。
+- 未上传二进制附件；发布内容为仓库文档、skill、测试和 CI 配置。

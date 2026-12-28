@@ -111,6 +111,7 @@ docs/GITHUB_RELEASE_v0.1.1.md  v0.1.1 历史 GitHub Release 文案
 - 当前会话技能目录出现 `pdf-pptx-reverser`，加载返回 v0.2.0 正文及 `skill/` 资源目录；
 - `selfcheck.py`、`smoke_test.py`、`quality_tools_test.py`、`plugin_contract_test.mjs` 全部通过；
 - `quality_gate.py doctor` → OK。
+- 发布提交 `e2dc4b3` 的 GitHub Actions `quality` 工作流成功（含新增的 DSH 插件契约测试）：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/52278253805>。
 
 v0.1.1 历史验证（转换与质量工具脚本在 v0.2.0 未改动）：
 

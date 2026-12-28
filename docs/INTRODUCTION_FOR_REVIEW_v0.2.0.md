@@ -1,6 +1,6 @@
 # 更新介绍 · 审阅稿（v0.2.0）
 
-> 审核结果：**用户已于 2026-12-28 审核通过并同意上传 GitHub**。以下保留原审阅稿内容，发布记录见 `docs/RELEASE_REPORT_v0.2.0.md`。
+> 审核结果：**用户已于 2026-12-28 审核通过并已上传 GitHub**。以下保留原审阅稿内容，发布记录见 `docs/RELEASE_REPORT_v0.2.0.md`；Release：<https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.2.0>。
 
 ## 一句话
 

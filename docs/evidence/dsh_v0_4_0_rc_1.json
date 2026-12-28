@@ -60,6 +60,18 @@
     "pluginContractTest": "3/3 PASS",
     "qualityGateDoctor": "OK"
   },
+  "release": {
+    "tag": "v0.2.0",
+    "tagObject": "dbd596a1810f29143db5cc5c10947a584a26a2fd",
+    "commit": "e2dc4b31a877867901d6822befdda6208fe7ed6b",
+    "githubReleaseId": 500709132,
+    "url": "https://github.com/MisakiAkeno947/pdf-pptx-reverser/releases/tag/v0.2.0",
+    "publishedAt": "2026-12-28T10:44:03Z",
+    "draft": false,
+    "prerelease": false,
+    "workflowRun": "https://github.com/MisakiAkeno947/pdf-pptx-reverser/actions/runs/52278253805",
+    "workflowConclusion": "success"
+  },
   "notRerunInThisUpdate": [
     "PowerPoint real rendering",
     "PowerPoint COM table row height",
